@@ -1,0 +1,31 @@
+{
+ "id": "31kyER-8dak",
+ "duration_s": 59.5,
+ "words": 230,
+ "wpm": 231.9,
+ "hook_15s_words": 57,
+ "opener_sentence_words": 11,
+ "sentences": 13,
+ "avg_sentence_words": 17.9,
+ "short_sentence_ratio": 0.23,
+ "cue_word_density_per_min": 11.1,
+ "connector_starts": 2,
+ "estimated_cuts_per_min_proxy": 13.1,
+ "open_loop_markers": [
+  {
+   "t": 0.1,
+   "marker": "what if"
+  }
+ ],
+ "top_bigrams": [
+  {
+   "pair": "blue portal",
+   "n": 3
+  },
+  {
+   "pair": "orange portal",
+   "n": 3
+  }
+ ],
+ "language_note": "ci-proxy"
+}

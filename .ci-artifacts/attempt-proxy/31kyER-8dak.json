@@ -1,0 +1,91 @@
+{
+ "id": "31kyER-8dak",
+ "path": "proxy-pool",
+ "segments": [
+  {
+   "start": 0.08,
+   "duration": 3.12,
+   "text": "What if you try to sandwich\u00a0 a cube between two portals?"
+  },
+  {
+   "start": 3.2,
+   "duration": 3.2,
+   "text": "Does the cube disappear? Do the portals bounce or stop?"
+  },
+  {
+   "start": 6.4,
+   "duration": 1.36,
+   "text": "Or something else?"
+  },
+  {
+   "start": 7.76,
+   "duration": 2.96,
+   "text": "Imagine instead that you extend\u00a0 a piston through the blue portal."
+  },
+  {
+   "start": 10.72,
+   "duration": 2.24,
+   "text": "Eventually it comes back\u00a0 and hits itself from behind."
+  },
+  {
+   "start": 12.96,
+   "duration": 3.52,
+   "text": "The piston can't keep extending into\u00a0 the portal because there is no \"inside\""
+  },
+  {
+   "start": 16.48,
+   "duration": 4.56,
+   "text": "of the portal - \"inside\" the blue portal is\u00a0 \"outside\" the orange portal, and vice versa."
+  },
+  {
+   "start": 21.04,
+   "duration": 4.32,
+   "text": "At this point one of three things could happen. If the piston is weak it should crumple, the same"
+  },
+  {
+   "start": 25.36,
+   "duration": 3.84,
+   "text": "as if it were pushing against a solid wall. If the piston is rigid and the portals are"
+  },
+  {
+   "start": 29.2,
+   "duration": 3.92,
+   "text": "super heavy, then the piston will just stop\u00a0 expanding (since it can't lengthen any more"
+  },
+  {
+   "start": 33.12,
+   "duration": 3.6,
+   "text": "without the portals moving farther apart). But the orange portal is clearly \"pushing\""
+  },
+  {
+   "start": 36.72,
+   "duration": 4.08,
+   "text": "the piston out of it to the right, so Newton's\u00a0 \"equal and opposite\" law of motion means the"
+  },
+  {
+   "start": 40.8,
+   "duration": 4.16,
+   "text": "piston is pushing the orange portal to the left -\u00a0 \"kind of like what happens when you throw a ball\"."
+  },
+  {
+   "start": 44.96,
+   "duration": 3.68,
+   "text": "Similarly, the blue portal is somehow absorbing\u00a0 the momentum of the piston entering it,"
+  },
+  {
+   "start": 48.64,
+   "duration": 3.6,
+   "text": "and so should be pushed to the right -\u00a0 like what happens when you catch a ball."
+  },
+  {
+   "start": 52.24,
+   "duration": 3.2,
+   "text": "So if the portals aren't heavy (and\u00a0 aren't on super heavy objects),"
+  },
+  {
+   "start": 55.44,
+   "duration": 4.08,
+   "text": "then the logical (if weird) conclusion is\u00a0 that the portals themselves get pushed apart!"
+  }
+ ]
+}
