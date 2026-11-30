@@ -1,0 +1,26 @@
+{
+ "id": "sEQvDbyFNbo",
+ "duration_s": 49.8,
+ "words": 205,
+ "wpm": 247.0,
+ "hook_15s_words": 61,
+ "opener_sentence_words": 29,
+ "sentences": 12,
+ "avg_sentence_words": 17.1,
+ "short_sentence_ratio": 0.17,
+ "cue_word_density_per_min": 7.2,
+ "connector_starts": 5,
+ "estimated_cuts_per_min_proxy": 14.5,
+ "open_loop_markers": [],
+ "top_bigrams": [
+  {
+   "pair": "back wheels",
+   "n": 5
+  },
+  {
+   "pair": "front wheels",
+   "n": 4
+  }
+ ],
+ "language_note": "ci-proxy"
+}
