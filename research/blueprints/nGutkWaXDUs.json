@@ -1,0 +1,22 @@
+{
+ "id": "nGutkWaXDUs",
+ "duration_s": 58.6,
+ "words": 117,
+ "wpm": 119.9,
+ "hook_15s_words": 27,
+ "opener_sentence_words": 16,
+ "sentences": 9,
+ "avg_sentence_words": 12.9,
+ "short_sentence_ratio": 0.0,
+ "cue_word_density_per_min": 1.0,
+ "connector_starts": 0,
+ "estimated_cuts_per_min_proxy": 9.2,
+ "open_loop_markers": [],
+ "top_bigrams": [
+  {
+   "pair": "within km",
+   "n": 2
+  }
+ ],
+ "language_note": "ci-proxy"
+}
