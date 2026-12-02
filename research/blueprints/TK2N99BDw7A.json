@@ -1,0 +1,26 @@
+{
+ "id": "TK2N99BDw7A",
+ "duration_s": 113.6,
+ "words": 274,
+ "wpm": 144.7,
+ "hook_15s_words": 33,
+ "opener_sentence_words": 33,
+ "sentences": 14,
+ "avg_sentence_words": 19.7,
+ "short_sentence_ratio": 0.0,
+ "cue_word_density_per_min": 7.4,
+ "connector_starts": 1,
+ "estimated_cuts_per_min_proxy": 7.4,
+ "open_loop_markers": [],
+ "top_bigrams": [
+  {
+   "pair": "lava fountains",
+   "n": 3
+  },
+  {
+   "pair": "south vent",
+   "n": 3
+  }
+ ],
+ "language_note": "ci-proxy"
+}
