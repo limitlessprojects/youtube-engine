@@ -177,7 +177,7 @@ function seamChain(f,t,look){
     g+=`<circle cx="${x}" cy="${y+bobY}" r="48" fill="${look.bead}" stroke="${look.ink}" stroke-width="7" opacity="${op}"/>`;
     g+=`<ellipse cx="${x}" cy="${y+bobY+20}" rx="38" ry="22" fill="${look.ink}" opacity="${0.14*op}"/>`;
     g+=`<circle cx="${x-16}" cy="${y+bobY-16}" r="13" fill="#fff" opacity="${0.5*op}"/>`;
-    if(pulse>0){g+=`<circle cx="${x}" cy="${y+bobY}" r="76" fill="${look.glow}" opacity="${0.5*pulse}" filter="url(#glow)"/>`;}
+    if(pulse>0){g+=`<circle cx="${x}" cy="${y+bobY}" r="94" fill="${look.glow}" opacity="${0.62*pulse}" filter="url(#glow)"/>`;} // r4-D5: hero-scale the fresh bead
     else if(st.dim<0.2&&(k==="seam"||k==="walkoff"||k==="week1")){
       g+=`<circle cx="${x}" cy="${y+bobY}" r="64" fill="${look.glow}" opacity="0.22" filter="url(#glow)"/>`;}
     // link bar to next bead
@@ -216,7 +216,8 @@ function needle(f,t,look){
   return `<g transform="translate(${x},${y}) rotate(24)">
     <path d="M 0 60 Q 54 10 8 -74" fill="none" stroke="#c8ccd4" stroke-width="10" stroke-linecap="round"/>
     <path d="M 8 -74 L 2 -60" stroke="#c8ccd4" stroke-width="10" stroke-linecap="round"/>
-    <circle cx="0" cy="60" r="7" fill="${look.ink}"/></g>`;
+    <circle cx="0" cy="60" r="7" fill="${look.ink}"/>
+    <circle cx="8" cy="-74" r="42" fill="${look.glow}" opacity="0.55" filter="url(#glow)"/></g>`; // r4-D5: needle-tip halo
 }
 /* surgeon bean (walkoff): walks away from the seam */
 function surgeon(f,t,look){
@@ -227,6 +228,29 @@ function surgeon(f,t,look){
   const x=lerp(560,240,walkAway);
   return bean(x,1240,1.1,{pose:"pockets",face:"flat",walk:walkAway*0.9+0.1,
     blink01:blinkOf(41,t),swayT:t,coat:"#2e5a4e",lean:1.5});
+}
+/* patient-bean witness (r4 directive 1 — character_life 4.0): persists s1..s12,
+   lower-right at half scale, reacting to every beat — flinch hops at the link
+   snaps, looks up at the WEEK plates, leans in at cleanup, awed at the x-ray,
+   steps aside for the twin-chain science, smiles under the erased banner. */
+function observer(f,t,look){
+  const k=beatKind(t);
+  if(k==="seam"||k==="walkoff"||k==="week1")return ""; // surgeon owns the opening; flat-lay is object-only by design
+  const B=beatOf(t),dur=B.end-B.start,lt=localT(t);
+  const inA=smooth(lt/0.5),outA=clamp(1-smooth((lt-(dur-0.45))/0.45),0,1);
+  let x=800,y=1632,s=0.5,lean=-2,face="flat",dy=0;
+  if(k==="snaps"){
+    if(t>=SNAP1&&t<SNAP1+0.5){const u=1-(t-SNAP1)/0.5;dy=-26*Math.sin(u*Math.PI);lean=-8*u;face="open";}
+    else if(t>=SNAP2&&t<SNAP2+0.5){const u=1-(t-SNAP2)/0.5;dy=-20*Math.sin(u*Math.PI);lean=7*u;face="open";}
+  }
+  else if(k==="week2"){lean=6;}                                  // looks up at the plate
+  else if(k==="cleanup"||k==="holdfrag"){lean=-6;face="open";}   // leans in, watching
+  else if(k==="noexit"){face="open";}                            // awed at the x-ray
+  else if(k==="tuned"||k==="permanent"){x=840;s=0.46;}           // steps aside for the science
+  else if(k==="erased"){face="smile";lean=3;if(lt<1.2)dy=-14*Math.abs(Math.sin(lt*4.5));} // joyful bounce
+  return `<g opacity="${Math.min(inA,outA)}">`+
+    bean(x,y+dy,s,{pose:"pockets",face,walk:0,blink01:blinkOf(97,t),swayT:t,coat:"#7a4a3a",lean})+
+    `</g>`;
 }
 function bean(x,y,s,o){
   const ink=o.ink||"#3a2420",skin="#f2ece2",coat=o.coat||"#4e4258";
@@ -312,7 +336,8 @@ function macrophages(f,t,look){
   const k=beatKind(t);
   if(k!=="cleanup"&&k!=="holdfrag"&&k!=="noexit")return "";
   let g="";
-  if(k==="cleanup"||k==="holdfrag"){
+  const heroM=(k==="cleanup"||k==="holdfrag"); // r4-D2: ONE hero macrophage
+  if(heroM){
     const sa=smooth((k==="cleanup"?localT(t)/0.6:1));
     g+=`<rect x="0" y="0" width="${W}" height="${H}" fill="${look.ink}" opacity="${0.22*sa}"/>`;
   }
@@ -325,12 +350,15 @@ function macrophages(f,t,look){
       mx=lerp(m.fx===0?-60:m.fx===1?1140:(m.fx===2?540:-80),m.tx,u);
       my=lerp(m.fx===2?1650:1460,m.ty,u);
     } else if(k==="holdfrag"){
-      mx=m.tx;my=m.ty+Math.sin(t*1.2+i)*4;glow=0.25+0.2*Math.sin(t*2+i*1.7);
+      mx=m.tx;my=m.ty+Math.sin(t*1.2+i)*4;
+      glow=(i===1)?0.42+0.26*Math.sin(t*2+i*1.7):0.25+0.2*Math.sin(t*2+i*1.7);
     } else { // noexit: faint, inside body, breathing
       mx=m.tx*0.7+150;my=m.ty*0.75+380+Math.sin(t*1.1+i)*5;glow=0;
     }
     const roll=(t*0.7+i*1.3)*40;
-    g+=`<g transform="translate(${mx},${my}) rotate(${Math.sin((t*0.7+i*1.3))*9})">
+    const hero=(i===1&&heroM); // r4-D2: hero at r~92, the rest recede
+    const ms=hero?1.65:(heroM?0.72:1);
+    g+=`<g transform="translate(${mx},${my}) rotate(${Math.sin((t*0.7+i*1.3))*9}) scale(${ms})" opacity="${hero?1:(heroM?0.85:1)}">
       <circle r="56" fill="#f2e2b8" stroke="${look.ink}" stroke-width="4"/>
       <circle r="56" fill="none" stroke="${look.plate}" stroke-width="3" stroke-dasharray="14 22" stroke-dashoffset="${-roll}"/>
       <circle cx="14" cy="8" r="17" fill="${look.plate}" opacity="0.75"/>
@@ -338,7 +366,7 @@ function macrophages(f,t,look){
     // swallowed dark bead inside (holdfrag pulse)
     if(k==="holdfrag"){
       const pu=0.5+0.5*Math.sin(t*1.6+i*2.2);
-      g+=`<circle cx="${mx-12}" cy="${my-10}" r="12" fill="${look.ink}" opacity="${0.25+0.4*pu}"/>`;
+      g+=`<circle cx="${mx-12}" cy="${my-10}" r="${hero?20:12}" fill="${look.ink}" opacity="${0.25+0.4*pu}"/>`;
     }
   }
   return g;
@@ -351,7 +379,7 @@ function xrayBand(f,t,look){
   const a=smooth(lt/0.5);
   // scrim: dim everything EXCEPT the band so the chain-in-skin is the hero
   let g=`<rect x="0" y="0" width="${W}" height="${H}" fill="${look.ink}" opacity="${0.3*a}"/>`;
-  g+=`<g opacity="${a}"><rect x="70" y="960" width="940" height="270" rx="26" fill="${look.band}" opacity="0.55" stroke="${look.ink}" stroke-width="4" stroke-dasharray="18 12"/></g>`;
+  g+=`<g opacity="${a}"><rect x="70" y="960" width="940" height="270" rx="26" fill="${look.band}" opacity="0.68" stroke="${look.ink}" stroke-width="4" stroke-dasharray="18 12"/></g>`;
   return g;
 }
 /* UI overlay (screen-fixed, outside the camera): plates never crop or blur */
@@ -371,17 +399,17 @@ function bodyXray(f,t,look){
   const lt=localT(t);
   const a=smooth(lt/0.6);
   const breathe=Math.sin(t*1.1)*0.02; // the body breathes
-  let g=`<g opacity="${a}" transform="translate(540,950) scale(${1+breathe}) translate(-540,-950)">
-    <ellipse cx="540" cy="1060" rx="380" ry="400" fill="${look.band}" opacity="0.4" stroke="${look.ink}" stroke-width="6"/>
-    <ellipse cx="540" cy="660" rx="190" ry="130" fill="${look.band}" opacity="0.4" stroke="${look.ink}" stroke-width="6"/>
-    <circle cx="540" cy="1060" r="18" fill="${look.ink}"/>`;
+  let g=`<g opacity="${a}" transform="translate(540,1080) scale(${1+breathe}) translate(-540,-1080)">
+    <ellipse cx="540" cy="1130" rx="470" ry="590" fill="${look.band}" opacity="0.55" stroke="${look.ink}" stroke-width="8"/>
+    <ellipse cx="540" cy="620" rx="240" ry="180" fill="${look.band}" opacity="0.55" stroke="${look.ink}" stroke-width="8"/>
+    <circle cx="540" cy="1130" r="26" fill="${look.ink}"/>`;
   // dashed exit arrows at edges that DISSOLVE (there is no exit)
   const fade=clamp(1-smooth((lt-1.1)/0.7),0,1);
   if(fade>0.02){
     g+=`<g opacity="${fade}">
-      <path d="M 860 830 L 960 730" stroke="${look.ink}" stroke-width="6" stroke-dasharray="10 10"/>
-      <path d="M 860 1230 L 960 1330" stroke="${look.ink}" stroke-width="6" stroke-dasharray="10 10"/>
-      <path d="M 220 830 L 120 730" stroke="${look.ink}" stroke-width="6" stroke-dasharray="10 10"/></g>`;
+      <path d="M 930 900 L 960 780" stroke="${look.ink}" stroke-width="6" stroke-dasharray="10 10"/>
+      <path d="M 930 1160 L 960 1290" stroke="${look.ink}" stroke-width="6" stroke-dasharray="10 10"/>
+      <path d="M 150 900 L 120 780" stroke="${look.ink}" stroke-width="6" stroke-dasharray="10 10"/></g>`;
   }
   return g+"</g>";
 }
@@ -413,18 +441,20 @@ function twinChains(f,t,look){
     g+=`<circle cx="${sx}" cy="${sy+bobS}" r="48" fill="${look.bead}" stroke="${look.ink}" stroke-width="6" opacity="${alive}"/>`;
     g+=`<ellipse cx="${sx}" cy="${sy+bobS+20}" rx="36" ry="20" fill="${look.ink}" opacity="${0.14*alive}"/>`;
   }
-  // clock dials: fast hand spins, slow hand crawls
+  // clock dials: fast hand spins, slow hand crawls (r4-D4: arrive late, no linger)
   const fastHand=t*5.2, slowHand=t*0.55;
-  g+=`<circle cx="930" cy="760" r="30" fill="#fff" stroke="${look.ink}" stroke-width="4"/>
+  const dialA=(k==="tuned")?smooth((lt-0.8)/0.4):1;
+  g+=`<g opacity="${dialA}"><circle cx="930" cy="760" r="30" fill="#fff" stroke="${look.ink}" stroke-width="4"/>
   <line x1="930" y1="760" x2="${930+Math.cos(fastHand)*20}" y2="${760+Math.sin(fastHand)*20}" stroke="${look.ink}" stroke-width="4"/>
   <circle cx="930" cy="1160" r="30" fill="#fff" stroke="${look.ink}" stroke-width="4"/>
-  <line x1="930" y1="1160" x2="${930+Math.cos(slowHand)*20}" y2="${1160+Math.sin(slowHand)*20}" stroke="${look.ink}" stroke-width="4"/>`;
+  <line x1="930" y1="1160" x2="${930+Math.cos(slowHand)*20}" y2="${1160+Math.sin(slowHand)*20}" stroke="${look.ink}" stroke-width="4"/></g>`;
   return g+"</g>";
 }
 function uiChainLabels(f,t,look){
   const k=beatKind(t);
   if(k!=="tuned"&&k!=="permanent")return "";
-  const alive=(k==="tuned")?1:clamp(1-smooth((t-startOf("permanent"))/1.1),0,1);
+  const B=beatOf(t),dur=B.end-B.start,lt=localT(t);
+  const alive=(k==="tuned")?smooth(lt/0.4)*clamp(1-smooth((lt-(dur-0.5))/0.4),0,1):clamp(1-smooth((t-startOf("permanent"))/1.1),0,1); // r4-D4
   return `<g opacity="${alive}"><rect x="60" y="676" width="150" height="92" rx="12" fill="${look.plate}" stroke="${look.ink}" stroke-width="5"/>
   <text x="135" y="718" text-anchor="middle" font-size="36" font-weight="800" fill="${look.ink}">SKIN</text>
   <text x="135" y="754" text-anchor="middle" font-size="32" font-weight="700" fill="${look.ink}">FAST</text>
@@ -447,7 +477,8 @@ function permThread(f,t,look){
 function uiPermPlate(f,t,look){
   const k=beatKind(t);
   if(k!=="permanent")return "";
-  const a=smooth(localT(t)/0.5);
+  const B=beatOf(t),dur=B.end-B.start,lt=localT(t);
+  const a=smooth((lt-0.9)/0.4)*clamp(1-smooth((lt-(dur-0.55))/0.45),0,1); // r4-D4: late arrive, early exit
   return `<g opacity="${a}"><rect x="360" y="1080" width="360" height="100" rx="14" fill="${look.plate}" stroke="${look.ink}" stroke-width="6"/>
     <text x="540" y="1152" text-anchor="middle" font-size="56" font-weight="800" fill="${look.ink}">PERMANENT</text></g>`;
 }
@@ -465,8 +496,9 @@ function titleCard(f,t){
   if(t>2.6)return "";
   const a=t<2.1?1:1-smooth((t-2.1)/0.5);
   const settle=t<0.45?1.07-0.07*smooth(t/0.45):1.0; // ease-out settle on entry
-  return `<g opacity="${a}" transform="translate(540,485) scale(${settle}) translate(-540,-485)"><text x="540" y="430" text-anchor="middle" font-size="92" font-weight="800" fill="#fff2d8" stroke="#3a2420" stroke-width="4">THE STITCHES</text>
-  <text x="540" y="540" text-anchor="middle" font-size="92" font-weight="800" fill="#fff2d8" stroke="#3a2420" stroke-width="4">DOCTORS NEVER REMOVE</text></g>`;
+  /* r4-D5: title sits ON the action (just above the seam line), not floating top */
+  return `<g opacity="${a}" transform="translate(540,1000) scale(${settle}) translate(-540,-1000)"><text x="540" y="950" text-anchor="middle" font-size="78" font-weight="800" fill="#fff2d8" stroke="#3a2420" stroke-width="4">THE STITCHES</text>
+  <text x="540" y="1052" text-anchor="middle" font-size="78" font-weight="800" fill="#fff2d8" stroke="#3a2420" stroke-width="4">DOCTORS NEVER REMOVE</text></g>`;
 }
 /* ---------- sun reveal (erased, day look) ---------- */
 function sunDisc(f,t){
@@ -475,6 +507,20 @@ function sunDisc(f,t){
   const sy=lerp(760,470,u);
   return `<circle cx="640" cy="${sy}" r="112" fill="#ffcf9e" opacity="${0.3+0.5*u}" filter="url(#glow)"/>
   <circle cx="640" cy="${sy}" r="68" fill="#ffe9c8"/>`;
+}
+/* ---------- week1 flat-lay backdrop (r4-D3: top-down gauze field, no horizon) ---------- */
+function flatLay(f,t,look){
+  const base="#ead9bd"; // pale gauze cream (fixed hex — look.* are rgb() strings here, mixc would NaN)
+  let g=`<rect x="-400" y="-400" width="${W+800}" height="${H+800}" fill="${base}"/>`;
+  const r=mulberry(77);
+  g+=`<g opacity="0.15" stroke="${look.hShade}" stroke-width="2">`;
+  for(let gx=-400;gx<W+400;gx+=64){g+=`<line x1="${gx}" y1="-400" x2="${gx}" y2="${H+400}"/>`;}
+  for(let gy=-400;gy<H+400;gy+=64){g+=`<line x1="-400" y1="${gy}" x2="${W+400}" y2="${gy}"/>`;}
+  g+=`</g>`;
+  for(let i=0;i<40;i++){g+=`<circle cx="${r()*W}" cy="${r()*H}" r="${2+r()*3}" fill="${look.hShade}" opacity="0.12"/>`;}
+  g+=`<g transform="rotate(-14 210 300)"><rect x="90" y="252" width="260" height="104" rx="10" fill="#e8d8b8" stroke="${look.ink}" stroke-width="4" opacity="0.9"/></g>`;
+  g+=`<g transform="rotate(11 880 1650)"><rect x="740" y="1600" width="260" height="104" rx="10" fill="#e8d8b8" stroke="${look.ink}" stroke-width="4" opacity="0.9"/></g>`;
+  return g;
 }
 /* ---------- foreground band ---------- */
 function fgBand(f,t,look){
@@ -485,19 +531,19 @@ function fgBand(f,t,look){
 
 /* ---------- camera ---------- */
 const CAMS={
-  hook:{z0:1.35,z1:1.41,x:0,y:-70,roll:-1.2},
+  hook:{z0:1.55,z1:1.64,x:0,y:-70,roll:-1.2}, // r4-D5: hero-scale hook
   s0:{z0:1.14,z1:1.2,x:-60,y:-10,roll:1.2},
   s1:{z0:1.5,z1:1.56,x:0,y:-150,roll:0},
   s2:{z0:1.3,z1:1.36,x:20,y:-80,roll:-1.0},
   s3:{z0:1.45,z1:1.51,x:100,y:-120,roll:0.8},
   s4:{z0:1.5,z1:1.56,x:-60,y:-130,roll:-0.6},
-  s5:{z0:1.4,z1:1.46,x:0,y:-140,roll:0.4},
-  s6:{z0:1.4,z1:1.46,x:0,y:-150,roll:-0.8},
+  s5:{z0:1.32,z1:1.5,x:0,y:0,roll:0},       // r4-D3: week1 = top-down flat-lay push
+  s6:{z0:2.3,z1:2.52,x:-552,y:-359,roll:0}, // r4-D3: week2 = ECU on bead 12
   s7:{z0:1.35,z1:1.41,x:-80,y:-90,roll:1.0},
   s8:{z0:1.45,z1:1.51,x:0,y:-140,roll:0},
   s9:{z0:1.22,z1:1.28,x:0,y:-30,roll:-1.0},
   s10:{z0:1.2,z1:1.26,x:0,y:-60,roll:0.9},
-  s11:{z0:1.3,z1:1.36,x:0,y:-80,roll:-0.5},
+  s11:{z0:1.5,z1:1.62,x:0,y:-490,roll:-1.5}, // r4-D3: low-angle hero on the thread
   s12:{z0:1.15,z1:1.2,x:0,y:-60,roll:0.6}
 };
 function camAt(t){
@@ -529,8 +575,12 @@ function renderFrame(t){
     <filter id="dofFar"><feGaussianBlur stdDeviation="5"/></filter>
     <filter id="dofFg"><feGaussianBlur stdDeviation="9"/></filter>
     <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter></defs>`;
-  world+=`<rect x="-220" y="-220" width="${W+440}" height="1270" fill="url(#skyg)"/>`;
-  world+=skinHills(null,t,look)+sunDisc(null,t);
+  if(kind==="week1"){ // r4-D3: flat-lay gauze replaces the landscape
+    world+=flatLay(null,t,look);
+  } else {
+    world+=`<rect x="-220" y="-220" width="${W+440}" height="1270" fill="url(#skyg)"/>`;
+    world+=skinHills(null,t,look)+sunDisc(null,t);
+  }
   world+=seamChain(null,t,look)+clockFaces(null,t,look)+needle(null,t,look);
   if(kind==="walkoff")world+=surgeon(null,t,look);
   if(kind==="chainXR")world+=xrayBand(null,t,look);
@@ -539,13 +589,14 @@ function renderFrame(t){
   if(kind==="noexit")world+=bodyXray(null,t,look);
   if(kind==="tuned"||kind==="permanent")world+=twinChains(null,t,look);
   if(kind==="permanent")world+=permThread(null,t,look);
-  world+=fgBand(null,t,look);
+  world+=observer(null,t,look); // r4-D1: patient-bean witness
+  if(kind!=="week1")world+=fgBand(null,t,look); // flat-lay carries no fg depth
   // UI overlay (screen-fixed): plates never crop/blur under the camera
   let ui="";
   ui+=uiStamp(null,t,look)+uiChainLabels(null,t,look)+uiPermPlate(null,t,look);
   ui+=weekPlates(null,t,look)+strengthBar(null,t,look)+banner(null,t,look);
   const fl=flash(t);
-  const vigDeep=(kind==="noexit"||kind==="holdfrag")?0.44:0.30;
+  const vigDeep=(kind==="noexit"||kind==="holdfrag")?0.44:(kind==="week1"?0.16:0.30);
   const html=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
     <g transform="translate(${W/2+cam.x},${H/2+cam.y}) scale(${cam.z}) rotate(${cam.r}) translate(${-W/2},${-H/2})">${world}</g>
     ${ui}
