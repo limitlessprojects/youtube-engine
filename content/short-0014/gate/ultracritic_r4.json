@@ -1,0 +1,294 @@
+{
+ "round": 4,
+ "verdict": "BELOW_BAR_NO_POST",
+ "grand_mean": 6.79,
+ "frame_grand_mean": 6.61,
+ "dim_means": {
+  "frame:hook_impact": 6.0,
+  "frame:text_discipline": 8.57,
+  "frame:visual_hierarchy": 5.29,
+  "frame:contrast_legibility": 6.36,
+  "frame:production_polish": 6.36,
+  "video:pacing_rhythm": 8,
+  "video:character_life": 7,
+  "video:edit_flow": 8
+ },
+ "frame_means": {
+  "hook_u50": 6.2,
+  "s0_u50": 6.75,
+  "s10_u50": 6.5,
+  "s11_u50": 6.5,
+  "s12_u50": 6.5,
+  "s1_u50": 7.5,
+  "s2_u50": 6.5,
+  "s3_u50": 6.5,
+  "s4_u50": 7.25,
+  "s5_u50": 6.0,
+  "s6_u50": 7.3,
+  "s7_u50": 7.0,
+  "s8_u50": 6.5,
+  "s9_u50": 5.5
+ },
+ "floor_breaches": [
+  "s10_u50",
+  "s11_u50",
+  "s12_u50",
+  "s1_u50",
+  "s2_u50",
+  "s3_u50",
+  "s5_u50",
+  "s8_u50",
+  "s9_u50"
+ ],
+ "video_directives": [
+  "Give the character more micro-life within scenes: idle breathing, blink cycles, and small pose shifts between diagram beats instead of a mostly stationary cutout",
+  "Hold the reaction beats (shocked face, smile) a beat longer so they register as visual punctuation rather than momentary flickers",
+  "Vary the camera framing a touch between long static stretches (e.g., 4s open-side hold) with subtle push-ins to keep tempo alive through diagram cards"
+ ],
+ "video_pass_source": "glm-4.6v via z-ai SDK video_url",
+ "frames": [
+  {
+   "scores": {
+    "hook_impact": 6,
+    "text_discipline": 7,
+    "visual_hierarchy": 6,
+    "contrast_legibility": 6,
+    "production_polish": 6
+   },
+   "mean": 6.2,
+   "words_visible": 5,
+   "top3_directives": [
+    "Add a subtle drop shadow or darker scrim behind the headline \u2014 cream type on the mid-tan skin background lacks separation for daylight phone viewing",
+    "Fix or embrace the sliced/stencil letterforms \u2014 the horizontal cuts in STITCHES/DOCTORS read as a rendering artifact, not intent",
+    "Fill the dead top ~30% and bottom ~25%: push the stitch illustration larger/centered or add a soft vignette so the frame doesn't feel empty above and below the action"
+   ],
+   "frame": "hook_u50",
+   "is_hook_frame": true
+  },
+  {
+   "scores": {
+    "text_discipline": 9,
+    "visual_hierarchy": 6,
+    "contrast_legibility": 6,
+    "production_polish": 6
+   },
+   "mean": 6.75,
+   "words_visible": 0,
+   "top3_directives": [
+    "Raise focal subject: character and pearls sit in lower third leaving a huge empty dead zone in upper half \u2014 recenter composition or scale subject up 30-40%",
+    "Boost figure/background separation: teal robe and white head are close in value to terracotta backdrop \u2014 add subtle rim light or drop shadow to pop the character",
+    "Fix cropped/off-canvas elements: stray black shapes at bottom corners and pearls clipped at left edge look accidental \u2014 frame with intentional margins"
+   ],
+   "frame": "s0_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 7,
+    "visual_hierarchy": 5,
+    "contrast_legibility": 7,
+    "production_polish": 7
+   },
+   "mean": 6.5,
+   "words_visible": 4,
+   "top3_directives": [
+    "Fill the huge empty top third and bottom third \u2014 the character is a tiny focal point stranded bottom-right with a full screen of dead mauve space around it",
+    "Give the SKIN FAST / MUSCLE SLOW progress rows stronger separation from the background (subtle drop shadow or darker plate behind the dots) so they read instantly on a small screen",
+    "Enlarge and reposition the character into the mid-frame composition or add a subtle vignette/lighting gradient to guide the eye to the action"
+   ],
+   "frame": "s10_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 8,
+    "visual_hierarchy": 5,
+    "contrast_legibility": 7,
+    "production_polish": 6
+   },
+   "mean": 6.5,
+   "words_visible": 1,
+   "top3_directives": [
+    "Character is crammed into bottom-right corner with no body below waist and no relation to the sign \u2014 reframe so figure and 'PERMANENT' sign share one composed shot",
+    "Middle ~60% of frame is a flat dead zone of plain mauve \u2014 add environmental detail, lighting gradient, or a stronger focal subject",
+    "Sign contrast is weak: tan-on-mauve at mid-screen will wash out in daylight \u2014 darken sign fill or add outline/shadow for separation"
+   ],
+   "frame": "s11_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 8,
+    "visual_hierarchy": 5,
+    "contrast_legibility": 7,
+    "production_polish": 6
+   },
+   "mean": 6.5,
+   "words_visible": 4,
+   "top3_directives": [
+    "Fill the dead lower-left dune zone \u2014 the tiny character bottom-right leaves ~40% of the frame as empty tan space; enlarge the character or add foreground silhouette layers",
+    "Remove or explain the unexplained black blobs in the bottom corners \u2014 they read as rendering artifacts, not intentional foreground framing",
+    "Increase separation of the title plate from the faded circle trail behind it \u2014 the translucent overlap makes the badge edge mushy; use a solid fill or stronger drop shadow"
+   ],
+   "frame": "s12_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 10,
+    "visual_hierarchy": 5,
+    "contrast_legibility": 8,
+    "production_polish": 7
+   },
+   "mean": 7.5,
+   "words_visible": 0,
+   "top3_directives": [
+    "Fill the top ~40% dead zone: the empty gradient sky offers nothing \u2014 add subtle atmospheric elements (dust motes, distant silhouette) or recompose so the caterpillar arc occupies more vertical space",
+    "The stick-figure character bottom-right is tiny and disconnected from the caterpillar's diagonal \u2014 enlarge or reposition it to create a deliberate eye-path from subject to character",
+    "Character sits flush against the right edge near the bottom \u2014 give it margin/breathing room so it doesn't read as cropped"
+   ],
+   "frame": "s1_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 8,
+    "visual_hierarchy": 5,
+    "contrast_legibility": 6,
+    "production_polish": 7
+   },
+   "mean": 6.5,
+   "words_visible": 2,
+   "top3_directives": [
+    "Eliminate the large dead zones: top third is empty gradient and lower-left is blank brown \u2014 either scale the chain motif larger or add depth layers (subtle parallax shapes) to occupy them",
+    "Establish one focal subject: the '1,000+ LINKS' badge, the chain, and the tiny character all compete at similar visual weight \u2014 enlarge the character or add a subtle glow/leading line from character to chain",
+    "Boost low-contrast elements: the dark-on-dark character body and the muted mauve chain nearly vanish on a 6-inch daylight screen \u2014 lighten the chain fill or add a soft rim/outline"
+   ],
+   "frame": "s2_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 10,
+    "visual_hierarchy": 5,
+    "contrast_legibility": 7,
+    "production_polish": 6
+   },
+   "mean": 6.5,
+   "words_visible": 0,
+   "top3_directives": [
+    "Fix the unexplained black blob intruding in the bottom-left corner \u2014 it reads as an artifact and kills polish.",
+    "Recruit the dead top 40% of frame: enlarge the droplet and give it a subtle glow/shadow so it reads as the focal subject instead of a floating sticker.",
+    "Scale up the tiny character at bottom-right; it's below legibility threshold on a 6-inch phone and competes with the caterpillar for focal attention."
+   ],
+   "frame": "s3_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 9,
+    "visual_hierarchy": 6,
+    "contrast_legibility": 7,
+    "production_polish": 7
+   },
+   "mean": 7.25,
+   "words_visible": 0,
+   "top3_directives": [
+    "Fill the top ~35% sky dead zone with a subtle warm gradient, sun glow, or silhouette detail so the upper frame isn't empty weight",
+    "Strengthen the dew drop as the sole focal point \u2014 add a radial glow or slight scale-up so the bottom-right character stops competing for attention",
+    "Reposition or enlarge the stick character; it's currently a distracting micro-element in the corner with no compositional relationship to the dew drop chain"
+   ],
+   "frame": "s4_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 8,
+    "visual_hierarchy": 5,
+    "contrast_legibility": 5,
+    "production_polish": 6
+   },
+   "mean": 6.0,
+   "words_visible": 2,
+   "top3_directives": [
+    "Fill the empty upper 60% of frame \u2014 the 'WEEK 1' pill floats in a huge dead zone with no counterweight; add the hero subject or move the label toward the action",
+    "Boost pearl-to-background separation \u2014 the cream chain on cream paper nearly vanishes on a 6-inch daylight screen; add stronger outline, drop shadow, or darken the grid backdrop",
+    "Give the chain a destination or focal anchor (arrow, endpoint marker, highlighted node) so the diagonal reads as guided eye path rather than floating garnish"
+   ],
+   "frame": "s5_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 9,
+    "visual_hierarchy": 6,
+    "contrast_legibility": 7,
+    "production_polish": 7
+   },
+   "mean": 7.3,
+   "words_visible": 2,
+   "top3_directives": [
+    "Fill the bottom third dead zone \u2014 the character floats small in a large empty terracotta field; scale it up or add environmental detail/shadow grounding",
+    "The character is cropped at the bottom edge awkwardly \u2014 either frame it fully or push it lower intentionally with a stable anchor point",
+    "The 'WEEK 2' chip is colliding with the progress bar zone and eggs on the right; give it dedicated safe-margin padding so the three elements don't read as one cluttered band"
+   ],
+   "frame": "s6_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 9,
+    "visual_hierarchy": 6,
+    "contrast_legibility": 6,
+    "production_polish": 7
+   },
+   "mean": 7.0,
+   "words_visible": 0,
+   "top3_directives": [
+    "Fill or crop the empty upper sky band \u2014 the top ~40% is a dead zone with no subject, texture, or compositional pull",
+    "Boost separation of the translucent bubble trail from the mound background \u2014 they read as mushy ghost circles on a 6-inch screen",
+    "Strengthen the focal path: the large wheel is the clear hero, but the small drum and character compete at similar contrast \u2014 dim or desaturate secondary elements"
+   ],
+   "frame": "s7_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 9,
+    "visual_hierarchy": 5,
+    "contrast_legibility": 6,
+    "production_polish": 6
+   },
+   "mean": 6.5,
+   "words_visible": 0,
+   "top3_directives": [
+    "Fill or compress the empty top 35% of frame \u2014 large dead zone with zero visual interest; push the scene composition upward or add atmospheric depth layers",
+    "Strengthen the focal point \u2014 the glowing orb and the small character compete weakly; scale up or spotlight one subject and dim the rest",
+    "Muted mauve-on-mauve palette risks mush on a daylight phone screen \u2014 raise value contrast between foreground characters/orbs and background, or add a subtle vignette to center attention"
+   ],
+   "frame": "s8_u50",
+   "is_hook_frame": false
+  },
+  {
+   "scores": {
+    "text_discipline": 9,
+    "visual_hierarchy": 4,
+    "contrast_legibility": 4,
+    "production_polish": 5
+   },
+   "mean": 5.5,
+   "words_visible": 0,
+   "top3_directives": [
+    "Establish a single focal point: the tiny character bottom-right and the translucent bead chain compete, and 60% of the frame is empty mauve gradient \u2014 recenter or enlarge the subject of the shot",
+    "Boost tonal separation: foreground, midground, and background all sit within the same muted purple value range and would wash out on a daylight phone; darken background or lift foreground elements by 2+ value steps",
+    "Anchor the composition: black corner artifacts (bottom-left, top-right) read as rendering errors, and the floating black dot has no context \u2014 clean matte edges and motivate every element"
+   ],
+   "frame": "s9_u50",
+   "is_hook_frame": false
+  }
+ ],
+ "warns": [
+  "A4 new entity ['Some'] appears only in the closer \u2014 tangent? (L-077 spine rule)",
+  "A1 no EMPHASIS table found \u2014 caption budget unverifiable"
+ ]
+}

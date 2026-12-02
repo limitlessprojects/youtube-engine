@@ -184,3 +184,24 @@
   heroes, rhythm variety, tighten 30-37s, hero-scale hook) in
   content/short-0014/gate/carry_r1.md. Next session pays the debt, publishes at
   >= 7.2, or takes the L-125 exit and reports. NO publish today — the bar is the bar.
+
+## day-035 (Dec 2) — boss ping session: cron canary-verified dead agent-side; #0014 r4 = 6.79, L-125 exit filed
+
+- **Cron diagnosis FINAL (canary job 559542)**: the scheduler fires on time
+  (both jobs, run_counts advance) but spawned agentTurn sessions die with ZERO
+  side effects — no upload/ writes, no commits, no replies. Canary fired
+  13:32:04 UTC exactly, produced nothing. Attribution proof: every commit since
+  Nov 26 is `youtube-engine bot` = GitHub Actions (views.yml 06:30/20:30 UTC +
+  daily-loop.yml). L-149's pre-registered fallback is now OFFICIAL: the loop
+  runs on boss pings; Actions keeps views/ledger/radar alive.
+- **#0014 r4 (carry_r1 debt paid in full)**: all 5 directives applied
+  (patient-bean witness, hero macrophage, flat-lay/ECU/low-angle shot classes,
+  tightened 30-37s plates, hero hook + title-on-action). Gate: 6.23 → 6.79.
+  character_life 4→7, pacing 6→8, edit_flow 6→8; visual_hierarchy pinned
+  4.93-5.29 across FOUR rounds = structural. **L-125 exit taken per the
+  carry contract: NO publish, NO r5** — carry_r2.md filed with the options;
+  recommendation (b) shelf #0014 and bake the lessons into #0015 at birth.
+- Mechanical stack green: 1216/1216 packets, moov-at-head, segmented decode
+  10/10 clean; master re-mirrored to upload/short-0014.mp4 (r4 build).
+- Next: boss decision on carry_r2 options; on (b) the 09:45-style session
+  stages #0015 (rank-3 backlog) with one-hero staging + observer-from-frame-1.
