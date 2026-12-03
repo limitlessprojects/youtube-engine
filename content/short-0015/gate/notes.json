@@ -1,0 +1,30 @@
+{
+ "short": "short-0015",
+ "world": "ONE warm amber world. Tomb clay pot hook; spine = one bacterium (bag of water) dropped into honey.",
+ "gate_plan": "audit 2026-12-03 rule: max 2 gate rounds, ship on floors (lint PASS, ASR PASS, preflight PASS, loudness linear, loop frame match, contact-sheet read)",
+ "intent": {
+  "text": "one text system per scene, <=8 words",
+  "timing": "C18 events on u",
+  "loop": "s10 end == frame 0"
+ },
+ "simplifications": [
+  "'thousands of years old' kept vague on purpose (Smithsonian wording)",
+  "pH shown as ~4 (honey 3.4-4.5; OJ ~3.3-4.2)",
+  "H2O2 only forms when honey is diluted, shown by the water drop",
+  "enzyme drawn as a pac-man icon; glucose oxidase is a protein, not a creature"
+ ],
+ "notes": {
+  "hook": "tomb niche, sealed clay pot; lid lifts, gold spills, hero peeks amazed",
+  "s0": "bread/apple/banana mould; honey jar pops in, untouched",
+  "s1": "the bacterium: a bag of water with a face",
+  "s2": "bug falls into honey, splash, sinks",
+  "s3": "sugar grains tug water drops out; shrivel starts",
+  "s4": "shrivel completes, X eyes",
+  "s5": "pH gauge swings 7 to 4; jar \u2248 orange slice",
+  "s6": "water drop, bee enzyme chomps, H2O2 fizz hits a bug",
+  "s7": "first-aid kit + peroxide bottle",
+  "s8": "jar + DRY/SOUR/ARMED badges, bugs bounce off",
+  "s9": "hero shuts the lid; HONEY CAN OUTLAST YOU",
+  "s10": "loop beat: back to tomb frame 0"
+ }
+}

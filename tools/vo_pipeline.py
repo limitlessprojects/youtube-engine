@@ -115,6 +115,29 @@ def asr_local(wav: Path) -> str:
     return " ".join(r.stdout.split()).strip() if r.returncode == 0 else ""
 
 
+_FW = None
+
+
+def asr_faster_whisper(wav: Path) -> str:
+    """Offline fallback #2 (audit 2026-12-03): faster-whisper (pip), CPU int8, 'small' model.
+    Used when neither whisper-cli nor the z-ai CLI exists — previously asr() crashed with
+    FileNotFoundError on any box without z-ai, killing the whole VO run."""
+    global _FW
+    try:
+        if _FW is None:
+            from faster_whisper import WhisperModel
+            _FW = WhisperModel(os.environ.get("FW_MODEL", "small"), device="cpu", compute_type="int8",
+                               cpu_threads=int(os.environ.get("FW_THREADS", "2")))
+        import wave, numpy as np  # decode ourselves: some PyAV builds break faster-whisper's loader
+        with wave.open(str(wav)) as w:
+            pcm = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+        segs, _ = _FW.transcribe(pcm, language="en", beam_size=3)
+        return " ".join(s.text.strip() for s in segs).strip()
+    except Exception as e:  # noqa: BLE001
+        print(f"[asr] faster-whisper unavailable: {e}", file=sys.stderr)
+        return ""
+
+
 def asr(f: Path) -> str:
     """z-ai asr only accepts WAV/WebM — convert to 16k mono WAV first."""
     with tempfile.TemporaryDirectory() as td:
@@ -126,6 +149,9 @@ def asr(f: Path) -> str:
         local = asr_local(wav)
         if local:            # offline whisper.cpp present: no throttle, no credits (L-118)
             return local
+        import shutil
+        if not shutil.which("z-ai"):
+            return asr_faster_whisper(wav)
         for attempt in range(3):
             subprocess.run(["z-ai", "asr", "-f", str(wav), "-o", str(out)],
                            capture_output=True, text=True, timeout=240)

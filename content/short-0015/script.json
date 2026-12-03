@@ -1,0 +1,328 @@
+{
+ "title": "Why honey never spoils",
+ "format": "short",
+ "hook": {
+  "timestamp_start": 0.0,
+  "narration": "Honey found in Egyptian tombs, thousands of years old, is still safe to eat.",
+  "visual": {
+   "v1": "tomb niche, sealed clay pot; lid lifts, gold spills, hero peeks amazed"
+  },
+  "fact_sources": [
+   "smith"
+  ],
+  "audio_dur_s": 3.792
+ },
+ "scenes": [
+  {
+   "timestamp_start": 4.04,
+   "narration": "Almost every other food rots. So why doesn't honey?",
+   "visual": {
+    "v1": "bread/apple/banana mould; honey jar pops in, untouched"
+   },
+   "fact_sources": [
+    "smith"
+   ],
+   "audio_dur_s": 2.856
+  },
+  {
+   "timestamp_start": 7.15,
+   "narration": "Meet a bacterium. It's basically a tiny bag of water.",
+   "visual": {
+    "v1": "the bacterium: a bag of water with a face"
+   },
+   "fact_sources": [
+    "osmo: a bacterial cell is mostly water (cytoplasm ~70-80% water, general microbiology)"
+   ],
+   "audio_dur_s": 3.072
+  },
+  {
+   "timestamp_start": 10.47,
+   "narration": "Now drop it into honey. Honey is mostly sugar, and barely any water.",
+   "visual": {
+    "v1": "bug falls into honey, splash, sinks"
+   },
+   "fact_sources": [
+    "comp"
+   ],
+   "audio_dur_s": 3.696
+  },
+  {
+   "timestamp_start": 14.42,
+   "narration": "So the sugar pulls the water right out of the cell.",
+   "visual": {
+    "v1": "sugar grains tug water drops out; shrivel starts"
+   },
+   "fact_sources": [
+    "osmo"
+   ],
+   "audio_dur_s": 2.304
+  },
+  {
+   "timestamp_start": 16.97,
+   "narration": "It shrivels like a raisin, and dies before it can grow.",
+   "visual": {
+    "v1": "shrivel completes, X eyes"
+   },
+   "fact_sources": [
+    "osmo: cell shrinks under osmotic shock; 'raisin' is an analogy"
+   ],
+   "audio_dur_s": 2.76
+  },
+  {
+   "timestamp_start": 19.98,
+   "narration": "Honey is also sour. About as acidic as orange juice.",
+   "visual": {
+    "v1": "pH gauge swings 7 to 4; jar \u2248 orange slice"
+   },
+   "fact_sources": [
+    "smith",
+    "oj"
+   ],
+   "audio_dur_s": 3.12
+  },
+  {
+   "timestamp_start": 23.35,
+   "narration": "And if water sneaks in, a bee enzyme starts making hydrogen peroxide.",
+   "visual": {
+    "v1": "water drop, bee enzyme chomps, H2O2 fizz hits a bug"
+   },
+   "fact_sources": [
+    "osmo",
+    "comp: glucose oxidase is added by bees (hypopharyngeal glands)"
+   ],
+   "audio_dur_s": 3.768
+  },
+  {
+   "timestamp_start": 27.37,
+   "narration": "The same stuff in your first aid kit.",
+   "visual": {
+    "v1": "first-aid kit + peroxide bottle"
+   },
+   "fact_sources": [
+    "aid"
+   ],
+   "audio_dur_s": 1.872
+  },
+  {
+   "timestamp_start": 29.49,
+   "narration": "Dry, sour, and armed. Nothing can move in.",
+   "visual": {
+    "v1": "jar + DRY/SOUR/ARMED badges, bugs bounce off"
+   },
+   "fact_sources": [
+    "smith",
+    "kill"
+   ],
+   "audio_dur_s": 3.024
+  },
+  {
+   "timestamp_start": 32.76,
+   "narration": "Just keep the lid on. Honey can outlast you.",
+   "visual": {
+    "v1": "hero shuts the lid; HONEY CAN OUTLAST YOU"
+   },
+   "fact_sources": [
+    "smith: sealed honey keeps indefinitely"
+   ],
+   "audio_dur_s": 2.376
+  },
+  {
+   "timestamp_start": 35.14,
+   "narration": "",
+   "visual": {
+    "v1": "loop beat: back to tomb frame 0"
+   },
+   "fact_sources": [
+    "visual-only pacing/loop beat"
+   ],
+   "visual_only": true
+  }
+ ],
+ "sources": {
+  "smith": "Geiling N, 'The Science Behind Honey's Eternal Shelf Life', Smithsonian Magazine (2013), smithsonianmag.com/science-nature/the-science-behind-honeys-eternal-shelf-life-1218690: archaeologists have found pots of honey thousands of years old, still preserved, in ancient Egyptian tombs; honey is hygroscopic, very low moisture, pH ~3-4.5; a sealed jar keeps indefinitely",
+  "comp": "PMC9312033: honey is ~80% sugars and ~17% water; acidity pH 3-5 from glucose oxidase turning glucose into gluconic acid",
+  "osmo": "Nature Sci Rep 10:17692 (2020) doi:10.1038/s41598-020-74937-6: low water activity (0.5-0.6 aw); osmotic shock causes water efflux and shrinks bacterial cells; gluconic acid sets pH 3.4-4.5; diluted honey produces H2O2 (glucose oxidase)",
+  "kill": "Kwakman et al., 'How honey kills bacteria', FASEB J 24:2576 (2010) doi:10.1096/fj.09-150789: H2O2, methylglyoxal, bee defensin-1 and sugar are the bactericidal factors",
+  "oj": "orange juice pH ~3.3-4.2 (general food-science reference), inside honey's 3.4-4.5 band: 'about as acidic' is a fair comparison",
+  "aid": "3% hydrogen peroxide is the standard first-aid antiseptic (household first-aid kits)"
+ },
+ "bed_peak": 0.05,
+ "origin": "Topic from research/topic-backlog.md rank 9 (science lane, audit 2026-12-03). Script, drawings and audio are original.",
+ "timeline": {
+  "fps": 30,
+  "total_s": 36.6,
+  "gap_s": 0.25,
+  "voice": "edge-tts en-US-AndrewNeural rate +25%",
+  "words": 115,
+  "wpm_measured": 211.4
+ },
+ "sfx": [
+  {
+   "kind": "riser",
+   "at": 1.01,
+   "gain": 0.3
+  },
+  {
+   "kind": "thump",
+   "at": 2.02,
+   "gain": 0.5,
+   "seed": 3
+  },
+  {
+   "kind": "whoosh",
+   "at": 4.06,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "blip",
+   "at": 5.78,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": 7.17,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "thump",
+   "at": 7.48,
+   "gain": 0.45,
+   "seed": 4
+  },
+  {
+   "kind": "whoosh",
+   "at": 10.49,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "thump",
+   "at": 11.69,
+   "gain": 0.6,
+   "seed": 5
+  },
+  {
+   "kind": "blip",
+   "at": 12.45,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": 14.44,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "blip",
+   "at": 14.88,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": 16.99,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "thump",
+   "at": 18.9,
+   "gain": 0.6,
+   "seed": 6
+  },
+  {
+   "kind": "whoosh",
+   "at": 20.0,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "blip",
+   "at": 20.32,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": 23.37,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "blip",
+   "at": 24.64,
+   "gain": 0.3
+  },
+  {
+   "kind": "blip",
+   "at": 25.52,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": 27.39,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "blip",
+   "at": 28.22,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": 29.51,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "blip",
+   "at": 29.82,
+   "gain": 0.32
+  },
+  {
+   "kind": "blip",
+   "at": 30.41,
+   "gain": 0.32
+  },
+  {
+   "kind": "blip",
+   "at": 30.99,
+   "gain": 0.32
+  },
+  {
+   "kind": "whoosh",
+   "at": 32.78,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  },
+  {
+   "kind": "thump",
+   "at": 33.62,
+   "gain": 0.55,
+   "seed": 7
+  },
+  {
+   "kind": "blip",
+   "at": 33.83,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": 35.16,
+   "gain": 0.35,
+   "f_lo": 300,
+   "f_hi": 1500
+  }
+ ]
+}

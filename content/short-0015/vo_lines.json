@@ -1,0 +1,60 @@
+{
+  "short": "short-0015",
+  "lines": [
+    {
+      "key": "hook",
+      "role": "narration",
+      "narration": "Honey found in Egyptian tombs, thousands of years old, is still safe to eat."
+    },
+    {
+      "key": "s0",
+      "role": "narration",
+      "narration": "Almost every other food rots. So why doesn't honey?"
+    },
+    {
+      "key": "s1",
+      "role": "narration",
+      "narration": "Meet a bacterium. It's basically a tiny bag of water."
+    },
+    {
+      "key": "s2",
+      "role": "narration",
+      "narration": "Now drop it into honey. Honey is mostly sugar, and barely any water."
+    },
+    {
+      "key": "s3",
+      "role": "narration",
+      "narration": "So the sugar pulls the water right out of the cell."
+    },
+    {
+      "key": "s4",
+      "role": "narration",
+      "narration": "It shrivels like a raisin, and dies before it can grow."
+    },
+    {
+      "key": "s5",
+      "role": "narration",
+      "narration": "Honey is also sour. About as acidic as orange juice."
+    },
+    {
+      "key": "s6",
+      "role": "narration",
+      "narration": "And if water sneaks in, a bee enzyme starts making hydrogen peroxide."
+    },
+    {
+      "key": "s7",
+      "role": "narration",
+      "narration": "The same stuff in your first aid kit."
+    },
+    {
+      "key": "s8",
+      "role": "narration",
+      "narration": "Dry, sour, and armed. Nothing can move in."
+    },
+    {
+      "key": "s9",
+      "role": "narration",
+      "narration": "Just keep the lid on. Honey can outlast you."
+    }
+  ]
+}

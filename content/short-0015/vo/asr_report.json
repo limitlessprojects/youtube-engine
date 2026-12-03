@@ -1,0 +1,147 @@
+{
+  "short": "short-0015",
+  "verified_at": "2026-12-03T04:13:53.464563+00:00",
+  "voice": "edge-tts en-US-AndrewNeural rate +25%",
+  "gap_s": 0.25,
+  "total_vo_s": 32.64,
+  "timeline_end_s": 35.14,
+  "n_fail": 0,
+  "thresholds": {
+    "pass_wer": 0.15,
+    "warn_wer": 0.3
+  },
+  "lines": [
+    {
+      "line": "00",
+      "role": "narration",
+      "expected": "Honey found in Egyptian tombs, thousands of years old, is still safe to eat.",
+      "heard": "Honey found in Egyptian tombs, thousands of years old, is still safe to eat.",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 3.792,
+      "synced_start_s": 0.0,
+      "rate": "+25%"
+    },
+    {
+      "line": "01",
+      "role": "narration",
+      "expected": "Almost every other food rots. So why doesn't honey?",
+      "heard": "Almost every other food rots. So why doesn't honey?",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 2.856,
+      "synced_start_s": 4.042,
+      "rate": "+25%"
+    },
+    {
+      "line": "02",
+      "role": "narration",
+      "expected": "Meet a bacterium. It's basically a tiny bag of water.",
+      "heard": "Meet a bacterium. It's basically a tiny bag of water.",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 3.072,
+      "synced_start_s": 7.148,
+      "rate": "+25%"
+    },
+    {
+      "line": "03",
+      "role": "narration",
+      "expected": "Now drop it into honey. Honey is mostly sugar, and barely any water.",
+      "heard": "Now drop it into honey. Honey is mostly sugar and barely any water.",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 3.696,
+      "synced_start_s": 10.47,
+      "rate": "+25%"
+    },
+    {
+      "line": "04",
+      "role": "narration",
+      "expected": "So the sugar pulls the water right out of the cell.",
+      "heard": "so the sugar pulls the water right out of the cell.",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 2.304,
+      "synced_start_s": 14.416,
+      "rate": "+25%"
+    },
+    {
+      "line": "05",
+      "role": "narration",
+      "expected": "It shrivels like a raisin, and dies before it can grow.",
+      "heard": "It shrivels like a raisin and dies before it can grow.",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 2.76,
+      "synced_start_s": 16.97,
+      "rate": "+25%"
+    },
+    {
+      "line": "06",
+      "role": "narration",
+      "expected": "Honey is also sour. About as acidic as orange juice.",
+      "heard": "Honey is also sour. About as acidic as orange juice.",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 3.12,
+      "synced_start_s": 19.98,
+      "rate": "+25%"
+    },
+    {
+      "line": "07",
+      "role": "narration",
+      "expected": "And if water sneaks in, a bee enzyme starts making hydrogen peroxide.",
+      "heard": "And if water sneaks in, a B enzyme starts making hydrogen peroxide.",
+      "wer": 0.083,
+      "accuracy": 0.917,
+      "verdict": "PASS",
+      "audio_dur_s": 3.768,
+      "synced_start_s": 23.35,
+      "rate": "+25%"
+    },
+    {
+      "line": "08",
+      "role": "narration",
+      "expected": "The same stuff in your first aid kit.",
+      "heard": "the same stuff in your first aid kit.",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 1.872,
+      "synced_start_s": 27.368,
+      "rate": "+25%"
+    },
+    {
+      "line": "09",
+      "role": "narration",
+      "expected": "Dry, sour, and armed. Nothing can move in.",
+      "heard": "dry, sour, and armed. Nothing can move in.",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 3.024,
+      "synced_start_s": 29.49,
+      "rate": "+25%"
+    },
+    {
+      "line": "10",
+      "role": "narration",
+      "expected": "Just keep the lid on. Honey can outlast you.",
+      "heard": "Just keep the lid on. Honey can outlast you.",
+      "wer": 0.0,
+      "accuracy": 1.0,
+      "verdict": "PASS",
+      "audio_dur_s": 2.376,
+      "synced_start_s": 32.764,
+      "rate": "+25%"
+    }
+  ]
+}
