@@ -12,6 +12,7 @@ on:
       tags: { default: "" }
       privacy: { default: public }
       category: { default: "27" }
+      publish_at: { description: "RFC3339 UTC go-live time (empty = now)", default: "" }
 
 permissions:
   contents: write
@@ -37,7 +38,7 @@ jobs:
         id: up
         run: |
           python3 tools/youtube_upload.py --file "${{ inputs.file }}" --title "$TITLE" --description "$DESC" --tags "$TAGS" \
-            --privacy "${{ inputs.privacy }}" --category "${{ inputs.category }}" --id-file /tmp/vid.txt
+            --privacy "${{ inputs.privacy }}" --category "${{ inputs.category }}" --publish-at "${{ inputs.publish_at }}" --id-file /tmp/vid.txt
           echo "vid=$(cat /tmp/vid.txt)" >> "$GITHUB_OUTPUT"
       - name: Thumbnail (best effort)
         if: inputs.thumb != ''
@@ -46,6 +47,6 @@ jobs:
       - name: Record
         run: |
           DIR=$(dirname "${{ inputs.file }}"); VID="${{ steps.up.outputs.vid }}"
-          python3 -c "import json,os,datetime; json.dump({'video_id':'$VID','url':'https://youtu.be/$VID','title':os.environ['TITLE'],'privacy':'${{ inputs.privacy }}','published_at':datetime.datetime.utcnow().isoformat()+'Z','note':'publish-file.yml'},open('$DIR/published.json','w'),indent=1)"
+          python3 -c "import json,os,datetime; json.dump({'video_id':'$VID','url':'https://youtu.be/$VID','title':os.environ['TITLE'],'privacy':'${{ inputs.privacy }}','publish_at':'${{ inputs.publish_at }}','published_at':datetime.datetime.utcnow().isoformat()+'Z','note':'publish-file.yml'},open('$DIR/published.json','w'),indent=1)"
           git config user.name "youtube-engine bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$DIR/published.json" && git commit -m "publish-file: $DIR -> $VID" && git pull --rebase && git push

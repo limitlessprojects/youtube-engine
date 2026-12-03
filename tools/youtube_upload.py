@@ -72,6 +72,8 @@ def upload(file: Path, tok_access: str, meta: dict) -> str:
 
     def _init(status_extra: dict):
         status = {"privacyStatus": meta["privacy"], "selfDeclaredMadeForKids": False}
+        if meta.get("publishAt"):  # scheduled release: must upload as private (YouTube rule)
+            status.update({"privacyStatus": "private", "publishAt": meta["publishAt"]})
         status.update(status_extra)
         return requests.post(
             f"{UPLOAD}?uploadType=resumable&part=snippet,status",
@@ -127,6 +129,7 @@ def main() -> int:
     ap.add_argument("--tags", default="")
     ap.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
     ap.add_argument("--category", default="27", help="27=Education, 24=Entertainment, 28=Sci/Tech")
+    ap.add_argument("--publish-at", default="", help="RFC3339 UTC time to go public, e.g. 2026-12-04T17:00:00Z (uploads private until then)")
     ap.add_argument("--token-file")
     ap.add_argument("--content-type", default="video/mp4")
     ap.add_argument("--check-token", action="store_true",
@@ -183,7 +186,7 @@ def main() -> int:
     vid = upload(file, tok["token"], {
         "title": a.title, "description": a.description,
         "tags": [t.strip() for t in a.tags.split(",") if t.strip()],
-        "privacy": a.privacy, "categoryId": a.category, "contentType": a.content_type,
+        "privacy": a.privacy, "publishAt": a.publish_at, "categoryId": a.category, "contentType": a.content_type,
         "synthetic": a.synthetic,
     })
     if a.id_file:
