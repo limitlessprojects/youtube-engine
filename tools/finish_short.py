@@ -8,7 +8,7 @@ Usage: tools/finish_short.py <slug>
 
 Reads script.json (synced timeline + vo files in vo/), builds the full audio
 track (each line adelayed to its timestamp_start), masters it to -14 LUFS /
--1.5 dBTP (two-pass loudnorm, what-if-animation master.py recipe), then muxes
+-1.5 dBTP (fixed gain + true-peak limiter, tools/master_audio.py, L-153), then muxes
 with render/frames/ into <slug>.mp4 (h264 crf18, faststart).
 """
 import json
@@ -56,18 +56,11 @@ def main() -> int:
     run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex",
          ";".join(fc), "-map", "[mixout]", str(raw)])
 
-    # ---- two-pass loudnorm to -14 LUFS ----
-    probe = run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(raw), "-af",
-                 f"loudnorm=I={I}:TP={TP}:LRA={LRA}:print_format=json", "-f",
-                 "null", "-"]).stderr
-    m = json.loads(probe[probe.rfind("{"):probe.rfind("}") + 1])
-    filt = (f"loudnorm=I={I}:TP={TP}:LRA={LRA}:measured_I={m['input_i']}"
-            f":measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
-            f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}"
-            f":linear=true")
+    # ---- master to -14 LUFS: fixed gain + true-peak limiter (L-153) ----
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from master_audio import master as _master
     master = short / "vo" / "master.m4a"
-    run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", filt,
-         "-ar", "48000", "-c:a", "aac", "-b:a", "192k", str(master)])
+    norm_type = _master(raw, master, 48000, I=I, TP=TP, LRA=LRA)["loudnorm_mode"]
 
     # ---- mux with rendered frames ----
     out = short / f"{slug}.mp4"
@@ -87,6 +80,7 @@ def main() -> int:
     report = {"file": str(out), "duration_s": round(float(dur), 3),
               "lufs": round(float(lm["input_i"]), 2),
               "true_peak_dbtp": round(float(lm["input_tp"]), 2),
+              "loudnorm_mode": norm_type,
               "size_mb": round(size, 2)}
     (short / "vo" / "master_report.json").write_text(json.dumps(report, indent=2) + "\n")
     raw.unlink()

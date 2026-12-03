@@ -27,7 +27,7 @@ What finish_v3 does (all parameters: docs/parameters.md §Audio):
 3. Places the per-short `sfx` table from script.json (riser/whoosh/thump/blip,
    numpy-synthesized, license-free — rule A4). No table → the #0002 legacy
    fallback (don't rely on it; write the table).
-4. Two-pass loudnorm → −14 LUFS / −1.5 dBTP / LRA 11 → AAC 192k.
+4. Master → −14 LUFS / −1.5 dBTP: fixed gain + 4× oversampled true-peak limiter (`tools/master_audio.py`, L-153 — two-pass loudnorm went dynamic on every Short) → AAC 192k.
 5. Muxes frames via `image2pipe` (rule R1) → `<slug>.mp4` + `master_report.json`.
 
 ## Rules that bite here
@@ -43,6 +43,7 @@ A3 SFX land in the pause AFTER the word · A4 synthesized only.
 | A5 FAIL "bed too loud (> −4 dB)" | mud under the voice | lower bed peak; keep −9 dB duck |
 | SFX buries a word | hit lands ON the word | move it into the pause after (rule A3) |
 | master_report shows LUFS far off −14 | one-pass loudnorm or changed mix | finish_v3 is two-pass; re-run and read the report |
+| master lands −15…−15.6 instead of −14 / quiet parts pumped | loudnorm fell back to DYNAMIC (pass 2 omitted LRA → default 7; or linear gain would break TP) | fixed 2026-12-03 (L-153): finishers now master via `tools/master_audio.py` (fixed gain + true-peak limiter); `loudnorm_mode` in master_report.json must be `linear` — `out_of_spec` means lower bed/SFX peaks and re-finish |
 | encode hangs/dies on 1000+ frames | image2 demuxer (L-072) | finish_v3 already pipes; if a custom encode is added, pipe it too |
 | ffmpeg exits 255 after success | wrapper noise in this sandbox | verify artifacts (file size + ffprobe), not exit codes |
 

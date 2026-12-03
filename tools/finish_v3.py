@@ -12,7 +12,7 @@ All audio is SYNTHESIZED (numpy) — original, license-free, $0:
   · whoosh — bandpass noise bursts at motion payoffs (ripple, flyby)
   · thump  — soft stamp impacts at word-timed card beats
 Then: VO lines adelayed to script.json timestamps -> sum -> two-pass
-loudnorm (-14 LUFS / -1.5 dBTP) -> mux render/frames/ -> <slug>.mp4.
+master (-14 LUFS / -1.5 dBTP: fixed gain + true-peak limiter, tools/master_audio.py, L-153) -> mux render/frames/ -> <slug>.mp4.
 """
 from __future__ import annotations
 
@@ -247,16 +247,12 @@ def main() -> int:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((st * 32767).astype(np.int16).tobytes())
 
-    probe = run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(raw), "-af",
-                 f"loudnorm=I={I}:TP={TP}:LRA={LRA}:print_format=json", "-f", "null", "-"]).stderr
-    m = json.loads(probe[probe.rfind("{"):probe.rfind("}") + 1])
-    filt = (f"loudnorm=I={I}:TP={TP}:measured_I={m['input_i']}"
-            f":measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
-            f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}"
-            f":linear=true")
+    # Mastering (L-153): fixed gain + oversampled true-peak limiter. The old two-pass
+    # loudnorm silently went DYNAMIC on every shipped master (pumped, landed -15.x).
+    from master_audio import master as _master
     master = short / "vo" / "master.m4a"
-    run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", filt,
-         "-ar", str(SR), "-c:a", "aac", "-b:a", "192k", str(master)])
+    mrep = _master(raw, master, SR, I=I, TP=TP, LRA=LRA)
+    norm_type = mrep["loudnorm_mode"]
 
     if "--audio-only" in sys.argv:
         # CI AI-rerender path: build the mix/master only — the visual side comes
@@ -319,6 +315,7 @@ def main() -> int:
     report = {"file": str(out), "duration_s": round(float(dur), 3),
               "lufs": round(float(lm["input_i"]), 2),
               "true_peak_dbtp": round(float(lm["input_tp"]), 2),
+              "loudnorm_mode": norm_type,
               "size_mb": round(out.stat().st_size / 1e6, 2),
               "sound_design": _sd_note(script)}
     (short / "vo" / "master_report.json").write_text(json.dumps(report, indent=2) + "\n")
