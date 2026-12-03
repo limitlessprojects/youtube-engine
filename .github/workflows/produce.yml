@@ -1,0 +1,109 @@
+name: Produce (build a Short, no upload)
+
+# Audit 2026-12-03, recommendation 2: the agent cron is dead platform-side
+# (L-149), so a Short must be buildable from Actions alone. Given a slug whose
+# script.json, vo_lines.json and render/scenes.html are committed, this job:
+#   VO (edge-tts, only if vo/*.mp3 are missing) -> lint -> preflight ->
+#   full render -> finish (sound design + linear master) -> mp4 artifact.
+# It never uploads. publish.yml stays the only path to YouTube.
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "content slug, e.g. short-0015"
+        required: true
+      vo_rate:
+        description: "edge-tts rate (shorts class = +25%, L-075)"
+        required: false
+        default: "+25%"
+      commit_vo:
+        description: "commit freshly generated vo/*.mp3 back to main"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: produce-${{ inputs.slug }}
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SLUG: ${{ inputs.slug }}
+      VO_RATE: ${{ inputs.vo_rate }}
+      VO_GAP_S: "0.25"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+
+      - name: Dependencies
+        run: |
+          python3 -m pip install -q -U requests numpy pillow playwright edge-tts faster-whisper
+          python3 -m playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: Inputs present
+        run: |
+          for f in script.json vo_lines.json render/scenes.html gate/notes.json; do
+            test -f "content/$SLUG/$f" || { echo "missing content/$SLUG/$f"; exit 1; }
+          done
+
+      - name: Voice-over (only when mp3s are missing)
+        id: vo
+        run: |
+          if ls content/$SLUG/vo/*.mp3 >/dev/null 2>&1; then
+            echo "VO present, reusing"; echo "made=false" >> "$GITHUB_OUTPUT"
+          else
+            python3 tools/vo_pipeline.py "$SLUG"
+            echo "made=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lint (WPM measured on the real timeline)
+        run: |
+          END=$(python3 -c "import json;print(json.load(open('content/$SLUG/vo/asr_report.json'))['timeline_end_s'])")
+          python3 tools/script_linter.py "content/$SLUG/script.json" --duration-s "$END"
+
+      - name: Preflight
+        run: python3 tools/preflight.py "$SLUG"
+
+      - name: Render
+        run: python3 tools/render_short.py "$SLUG" --full --workers 4
+
+      - name: Finish
+        run: python3 tools/finish_v3.py "$SLUG"
+
+      - name: Floors (rule G1a)
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          s = os.environ["SLUG"]
+          m = json.load(open(f"content/{s}/vo/master_report.json"))
+          mode = m.get("loudnorm_mode") or m.get("master", {}).get("loudnorm_mode")
+          print("master:", json.dumps(m)[:400])
+          if mode not in (None, "linear"):
+              sys.exit(f"master not linear: {mode}")
+          PY
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "content/$SLUG/$SLUG.mp4"
+
+      - name: Commit VO back
+        if: steps.vo.outputs.made == 'true' && inputs.commit_vo
+        run: |
+          git config user.name "youtube-engine bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "content/$SLUG/vo/"*.mp3 "content/$SLUG/vo/asr_report.json"
+          git commit -m "produce: VO for $SLUG" && git pull --rebase && git push || echo "nothing to commit"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.slug }}-mp4
+          path: |
+            content/${{ inputs.slug }}/${{ inputs.slug }}.mp4
+            content/${{ inputs.slug }}/vo/master_report.json
+          retention-days: 14

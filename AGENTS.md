@@ -204,3 +204,11 @@ correct what's verifiable today, archive what's obsolete (`docs/_archive/` with 
 - `logs/views.csv` is sorted newest-first: use `head`, not `tail`.
 - Editing/sound/review lessons from Jack's other video work: `docs/claude-video-lessons.md`.
 
+
+## 12. Ship-on-floors (2026-12-03, #0015)
+
+- Rule **G1a** (`docs/rules.md`): max 2 gate rounds, then ship on the floors. #0015 is the first Short shipped this way.
+- `.github/workflows/produce.yml`: dispatch with a slug → VO if missing → lint → preflight → render → finish → mp4 artifact. Never uploads. Use it when no agent box can render.
+- `vo_pipeline.py` now falls back to faster-whisper when neither `whisper-cli` nor `z-ai` exists (L-154). On a sandbox, edge-tts needs the proxy CA appended to certifi first.
+- Lint with `--duration-s <timeline_end_s from vo/asr_report.json>`.
+- Mark visual-only beats `"visual_only": true` in script.json, or preflight fails the empty narration.

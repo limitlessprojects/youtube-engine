@@ -75,7 +75,7 @@ Legend — Enforced by: **linter** = `tools/script_linter.py` exit code;
 | # | Rule | Evidence | Enforcer |
 |---|---|---|---|
 | R1 | Encode frames via `image2pipe` (cat | ffmpeg), never the image2 demuxer, on 1000+ frame renders | L-072: image2 OOM-killed this sandbox; pipe ran 1026 frames in 34s | finish_v3 (permanent) |
-| R2 | Gate budget: vlm_gate ≤2 re-render rounds per scene; ultracritic ≤3 rounds per night, then carry with the report | architecture guardrail + day-010 amendment (cadence debt is paid, never forgiven silently) | process (playbook) |
+| R2 | Gate budget: vlm_gate ≤2 re-render rounds per scene; ultracritic ≤2 rounds per Short (G1a), then ship on the floors, then carry with the report | architecture guardrail + day-010 amendment (cadence debt is paid, never forgiven silently) | process (playbook) |
 | R3 | Atomic git push after every milestone | L-044/L-058: 5 sandbox recycles; only unpushed work was ever lost | process |
 | R4 | fps 30, 1080×1920, tail pad 0.45s, h264 crf18 + aac 192k + faststart | shipped on #0001–#0004 | render_short + finish_v3 |
 
@@ -84,6 +84,7 @@ Legend — Enforced by: **linter** = `tools/script_linter.py` exit code;
 | # | Rule | Evidence | Enforcer |
 |---|---|---|---|
 | G1 | **The ultracritic is the publish authority:** grand mean ≥7.5, every dimension ≥7.0, no frame <6.0, video pass REQUIRED. Below bar → NO POST, carry with report | Boss directive 2026-11-08; L-078 calibration: boss-criticized #0003 measures 5.20 (fails hard), #0004 earned 6.92 over 4 rounds → NO POST | `tools/ultracritic.py` exit code |
+| G1a | **Gate round cap (audit 2026-12-03, boss-approved "fix all recommendations"):** max **2** ultracritic rounds per Short. If the bar is not met after r2, **ship on the floors** instead of carrying: linter PASS, ASR 0 FAIL, preflight clear, master `loudnorm_mode: linear` (−14 LUFS ±1, TP ≤ −1 dBTP), last frame == frame 0, `watch_video.py` 0–2 dead seconds, contact sheet read by eye with a written review. G1 still decides *best effort*; it no longer blocks cadence | `tools/views_report.py`: r(gate grand_mean, views) = +0.30 over the live Shorts; science lane median 1,187 views vs fiction 369 — topic and hook move views, extra rounds don't; #0014 burned 4 rounds and never shipped (L-125) | process + `gate/notes.json` `gate_plan` |
 | G2 | Gate notes are scene spec: write `gate/notes.json` BEFORE the first keyframe render | L-070: stale #0002 notes made the gate flag #0003 against another video's design (5 false fails) | preflight (presence check) |
 | G3 | Pixel-probe every spatial gate claim before acting on it | L-064: "caption overlaps legs" was the caption's own words in the hero's x-column; probes refuted 3 high flags in one minute | process (+ `probe_*.png` artifacts) |
 | G4 | Gate animations at their END-state; mid-flight prop states are informational | L-040/L-045: the gate demanded the marble end-state at u25 of a 5.3s collapse | render_short `--keyframes` (end probes) |
