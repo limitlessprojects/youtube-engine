@@ -30,7 +30,7 @@
 
 - **Audit:** `docs/audit-2026-12-03.md`. Headline findings: (1) the gate does not buy views (r = +0.30; science lane median 1,187 vs fiction 369), (2) the agent cron is dead platform-side (L-149) — Actions + boss pings run the loop, (3) every master since the loudnorm change could fall back to dynamic mode and pump — fixed by `tools/master_audio.py` (L-153).
 - **New rule G1a:** max 2 gate rounds, then ship on the floors (see `docs/rules.md`). #0014 stays shelved (carry_r2 option b).
-- **#0015 "Why honey never spoils"** (science lane, backlog rank 9): built from scratch in one session on the floors — lint PASS 196 WPM / 12 beats, ASR 11/11 (faster-whisper offline fallback, new), preflight clear, loop beat back to frame 0. Published by boss instruction ("publish sth today").
+- **#0015 "Why honey never spoils"** (science lane, backlog rank 9): built from scratch in one session on the floors — lint PASS 196 WPM / 12 beats, ASR 11/11 (faster-whisper offline fallback, new), preflight clear, loop beat back to frame 0. Published by boss instruction ("publish sth today") — **LIVE 16crzsZeB9c** "Why tomb honey is still safe to eat" (public 2026-12-03 04:53Z, CI run 47037709036, thumbnail SET, CI master −14.28 LUFS linear).
 - **New workflow `produce.yml`:** dispatch with a slug → lint → preflight → render → finish → mp4 artifact (no upload). Use it when no agent box is available; `publish.yml` stays the only path to YouTube.
 - **Next session owes:** 24 h / 48 h views for #0015 vs #0008 (same lane, same voice); next science topic from `research/topic-backlog.md`; titles as questions with a concrete noun (see audit §hooks).
 
