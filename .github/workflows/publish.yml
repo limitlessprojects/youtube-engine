@@ -142,7 +142,7 @@ jobs:
         if: env.DRY_RUN != 'true' && env.SET_THUMB == 'true' && env.THUMB != ''
         continue-on-error: true
         run: |
-          python3 tools/youtube_upload.py --set-thumbnail "${{ steps.upload.outputs.vid }}:$THUMB"
+          python3 tools/youtube_upload.py --set-thumbnail="${{ steps.upload.outputs.vid }}:$THUMB"
 
       - name: Record + commit
         if: env.DRY_RUN != 'true'
