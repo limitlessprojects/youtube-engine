@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+/* Airplane-window breather hole. Lines: 0.12 2.02 4.26 6.32 8.90 12.78 15.20 | end 18.9 */
+const WORDS = window.__WORDS__, FPS = 30, W = 1080, H = 1920, T_END = window.__TEND__;
+const c = document.getElementById('c'), g = c.getContext('2d');
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const seg = (x, a, b) => cl((x - a) / (b - a)), ease = k => k * k * (3 - 2 * k), eOut = k => 1 - Math.pow(1 - k, 3);
+const backOut = k => { const s = 2; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const HOLE = [540, 1180];
+const XS = { x: 2400, y: 960 };   // cross-section centre (world)
+const P = { inner: XS.x - 230, mid: XS.x, outer: XS.x + 200, top: XS.y - 560, bot: XS.y + 560 };
+
+function cabin(t) {
+  const gr = g.createLinearGradient(0, -400, 0, 2400); gr.addColorStop(0, '#E9E4DA'); gr.addColorStop(1, '#BDB6A8'); g.fillStyle = gr; g.fillRect(-1000, -1000, 6000, 5000);
+}
+function roundedWin(cx, cy, w, h, r) { g.beginPath(); g.moveTo(cx - w / 2 + r, cy - h / 2); g.arcTo(cx + w / 2, cy - h / 2, cx + w / 2, cy + h / 2, r); g.arcTo(cx + w / 2, cy + h / 2, cx - w / 2, cy + h / 2, r); g.arcTo(cx - w / 2, cy + h / 2, cx - w / 2, cy - h / 2, r); g.arcTo(cx - w / 2, cy - h / 2, cx + w / 2, cy - h / 2, r); g.closePath(); }
+function windowView(t, fog) {
+  // bezel
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowBlur = 50; g.fillStyle = '#F4F1EA'; roundedWin(540, 900, 760, 1040, 300); g.fill(); g.restore();
+  g.fillStyle = '#D8D2C4'; roundedWin(540, 900, 660, 930, 260); g.fill();
+  // sky
+  g.save(); roundedWin(540, 900, 600, 860, 240); g.clip();
+  const sk = g.createLinearGradient(0, 470, 0, 1330); sk.addColorStop(0, '#2C7BD6'); sk.addColorStop(0.7, '#8CC6F2'); sk.addColorStop(1, '#F3F8FF'); g.fillStyle = sk; g.fillRect(200, 400, 700, 1000);
+  const r = rng(4);
+  for (let i = 0; i < 9; i++) { const y = 900 + r() * 420, s = 60 + r() * 120, x = ((r() * 900 - t * (30 + r() * 40)) % 900 + 900) % 900 + 90;
+    g.fillStyle = 'rgba(255,255,255,0.92)'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(x + k * s * 0.5, y - (k % 2) * s * 0.25, s * 0.55, s * 0.35, 0, 0, 6.283); g.fill(); } }
+  // wing tip
+  g.fillStyle = '#C9D1DA'; g.beginPath(); g.moveTo(240, 1210); g.lineTo(720, 1110); g.lineTo(760, 1130); g.lineTo(240, 1290); g.fill();
+  g.fillStyle = '#E2463B'; g.beginPath(); g.moveTo(700, 1060); g.lineTo(760, 1130); g.lineTo(722, 1112); g.fill();
+  if (fog > 0) { g.fillStyle = `rgba(235,240,245,${0.75 * fog})`; g.fillRect(200, 400, 700, 1000); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.5 * fog})`; g.beginPath(); g.arc(240 + r() * 600, 500 + r() * 820, 6 + r() * 14, 0, 6.283); g.fill(); } }
+  // reflections
+  g.fillStyle = 'rgba(255,255,255,0.12)'; g.beginPath(); g.moveTo(300, 470); g.lineTo(420, 470); g.lineTo(260, 900); g.lineTo(240, 800); g.fill();
+  g.restore();
+  // the hole
+  g.fillStyle = '#26313D'; g.beginPath(); g.arc(HOLE[0], HOLE[1], 9, 0, 6.283); g.fill();
+}
+function ring(x, y, r, col, a, w = 8) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.stroke(); g.restore(); }
+function label(x, y, txt, col, a, size = 52) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = `900 ${size}px "Inter Display"`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = g.measureText(txt).width + 40; g.fillStyle = 'rgba(10,20,30,0.82)'; roundedWin(x, y, w, size + 30, 18); g.fill(); g.fillStyle = col; g.fillText(txt, x, y + 2); g.restore(); }
+function arrow(x0, y0, x1, y1, col, w, a) { if (a <= 0) return; const ang = Math.atan2(y1 - y0, x1 - x0); g.save(); g.globalAlpha = a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - Math.cos(ang) * w * 1.6, y1 - Math.sin(ang) * w * 1.6); g.stroke();
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - Math.cos(ang - 0.5) * w * 3, y1 - Math.sin(ang - 0.5) * w * 3); g.lineTo(x1 - Math.cos(ang + 0.5) * w * 3, y1 - Math.sin(ang + 0.5) * w * 3); g.closePath(); g.fill(); g.restore(); }
+function cross(t) {
+  // cabin side (left) warm, outside (right) cold
+  const gl = g.createLinearGradient(P.inner - 700, 0, P.outer + 700, 0); gl.addColorStop(0, '#F1D9B5'); gl.addColorStop(0.45, '#EDE6DA'); gl.addColorStop(0.55, '#BFD9F2'); gl.addColorStop(1, '#3E7FD0');
+  g.fillStyle = gl; g.fillRect(P.inner - 900, P.top - 700, 2100, 2500);
+  const bow = 14 * seg(t, 6.6, 7.6) * (1 - seg(t, 13.0, 13.4)) + (t > 15.0 ? 14 : 0);
+  const crack = seg(t, 12.9, 13.2) * (1 - seg(t, 15.0, 15.3));
+  // panes
+  const pane = (x, w, col, hl, bend = 0, holeGap = false) => {
+    g.save(); g.fillStyle = col; g.strokeStyle = hl || 'rgba(40,60,80,0.6)'; g.lineWidth = hl ? 10 : 4; if (hl) { g.shadowColor = hl; g.shadowBlur = 30; }
+    g.beginPath(); g.moveTo(x - w / 2, P.top); g.quadraticCurveTo(x - w / 2 + bend, XS.y, x - w / 2, P.bot); g.lineTo(x + w / 2, P.bot); g.quadraticCurveTo(x + w / 2 + bend, XS.y, x + w / 2, P.top); g.closePath(); g.fill(); g.stroke(); g.restore();
+    if (holeGap) { g.fillStyle = '#EDE6DA'; g.fillRect(x - w / 2 - 6, P.bot - 170, w + 12, 26); }
+  };
+  const outerHL = seg(t, 10.6, 11.0) * (1 - seg(t, 12.8, 13.0)) > 0 ? '#2BD46A' : null;
+  const midHL = (t > 13.1 && t < 15.1) ? '#FF9F1C' : null;
+  pane(P.inner, 44, 'rgba(210,230,245,0.75)', null);
+  pane(P.mid, 56, 'rgba(180,215,240,0.85)', midHL, 0, true);
+  pane(P.outer, 80, crack > 0 ? 'rgba(160,190,220,0.55)' : 'rgba(170,205,235,0.95)', outerHL, bow);
+  if (crack > 0) { g.save(); g.globalAlpha = crack; g.strokeStyle = '#E23B3B'; g.lineWidth = 6; const r = rng(9);
+    for (let k = 0; k < 6; k++) { g.beginPath(); let x = P.outer + bow * 0.5, y = XS.y - 200 + k * 70; g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (r() - 0.5) * 50; y += 30 + r() * 40; g.lineTo(x, y); } g.stroke(); } g.restore(); }
+  // labels
+  label(P.inner - 40, P.top - 90, 'INNER', '#FFFFFF', seg(t, 4.5, 4.8), 44);
+  label(P.mid + 40, P.top - 180, 'MIDDLE', '#FFFFFF', seg(t, 4.95, 5.25), 44);
+  label(P.outer + 90, P.top - 90, 'OUTER', '#FFFFFF', seg(t, 5.4, 5.7), 44);
+  // cabin pressure arrows (from the left)
+  const pa = seg(t, 6.4, 6.8) * (1 - seg(t, 17.0, 17.4)), throughHole = seg(t, 9.1, 10.4);
+  for (let k = 0; k < 5; k++) { const y = P.top + 160 + k * 190, wob = Math.sin(t * 5 + k) * 10;
+    const tx = lerp(P.mid - 30, P.outer - 40, throughHole);
+    arrow(P.inner - 420 + wob, y, tx - 10, y, '#E2463B', 14, pa); }
+  // air through the hole (particles)
+  if (t > 9.0 && t < 12.9) { const r = rng(2); for (let k = 0; k < 18; k++) { const ph = (t * 0.8 + r()) % 1;
+    const x = lerp(P.inner + 30, P.mid + 80, ph), y = P.bot - 157 + Math.sin(ph * 9 + k) * (ph < 0.45 || ph > 0.55 ? 60 : 6) - (ph > 0.6 ? (ph - 0.6) * 500 : 0);
+    g.fillStyle = '#FFFFFF'; g.strokeStyle = '#E2463B'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 10, 0, 6.283); g.fill(); g.stroke(); } }
+  // outside label
+  label(P.outer + 330, XS.y + 380, '−50 °C, thin air', '#BFE3FF', seg(t, 6.6, 7.0) * (1 - seg(t, 12.6, 12.9)), 40);
+  label(P.outer - 60, P.bot + 110, 'TAKES THE STRAIN', '#2BD46A', seg(t, 10.8, 11.1) * (1 - seg(t, 12.6, 12.9)), 44);
+  label(P.mid, P.bot + 110, 'BACKUP', '#FF9F1C', seg(t, 13.4, 13.7) * (1 - seg(t, 14.9, 15.2)), 52);
+  // moisture leaving through the hole
+  if (t > 15.2) { const r = rng(6); for (let k = 0; k < 16; k++) { const ph = ((t - 15.2) * 0.6 + r()) % 1, sx = P.mid + 60 + r() * 60, sy = P.top + 100 + r() * 800;
+    const x = ph < 0.6 ? lerp(sx, P.mid + 20, ph / 0.6) : lerp(P.mid + 20, P.inner - 200, (ph - 0.6) / 0.4), y = ph < 0.6 ? lerp(sy, P.bot - 157, ph / 0.6) : P.bot - 157 - (ph - 0.6) * 300;
+    g.fillStyle = 'rgba(120,190,255,0.9)'; g.beginPath(); g.moveTo(x, y - 14); g.quadraticCurveTo(x + 10, y, x, y + 8); g.quadraticCurveTo(x - 10, y, x, y - 14); g.fill(); } }
+}
+const CHUNKS = (() => { const o = []; let cur = []; WORDS.forEach((w, i) => { cur.push(i); if (/[.,?!]$/.test(w.w) || cur.length === 3) { o.push(cur); cur = []; } }); if (cur.length) o.push(cur); return o; })();
+function captions(t) {
+  let ch = null; for (const q of CHUNKS) { if (t >= WORDS[q[0]].s - 0.05 && t < WORDS[q[q.length - 1]].e + 0.12) ch = q; }
+  if (!ch) return; g.save(); g.font = '900 92px "Inter Display","Inter",sans-serif'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const parts = ch.map(i => WORDS[i].w.toUpperCase()), sp = 24, ws = parts.map(p => g.measureText(p).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (parts.length - 1), fit = Math.min(1, 940 / tot), y = 1600;
+  g.translate(W / 2, y); g.scale(fit, fit); g.translate(-W / 2, -y); let x = (W - tot) / 2;
+  parts.forEach((p, k) => { const wi = WORDS[ch[k]], on = t >= wi.s - 0.03; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(p, x, y);
+    g.fillStyle = on ? (t < wi.e + 0.05 ? '#FFE14A' : '#FFFFFF') : 'rgba(255,255,255,0.5)'; g.fillText(p, x, y); x += ws[k] + sp; });
+  g.restore();
+}
+function camAt(t) {
+  const K = [[0, 540, 1180, 4.2], [1.8, 540, 940, 1.0], [3.9, 540, 1000, 1.15], [4.4, 2400, 900, 0.9], [6.2, 2400, 920, 0.95],
+    [8.8, 2420, 940, 1.0], [11.0, 2470, 1250, 1.25], [12.7, 2420, 980, 1.0], [15.0, 2450, 960, 1.0], [17.3, 2380, 1250, 1.25], [17.9, 540, 940, 1.0], [T_END, 540, 1180, 4.2]];
+  for (let k = 0; k < K.length - 1; k++) { const a = K[k], b = K[k + 1]; if (t >= a[0] && t <= b[0]) { const u = ease(seg(t, a[0], b[0])); return [lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u)]; } }
+  return K[K.length - 1].slice(1);
+}
+function frame(i) {
+  const t = i / FPS; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.shadowBlur = 0;
+  let [cx, cy, z] = camAt(t);
+  g.save(); g.translate(W / 2, H / 2); g.scale(z, z); { const env = Math.sin(Math.PI * cl(t / T_END)); cx += Math.sin(t * 1.2) * 14 * env; cy += Math.cos(t * 0.9) * 12 * env; } g.translate(-cx, -cy);
+  cabin(t);
+  windowView(t, seg(t, 17.6, 17.8) * 0 );
+  cross(t);
+  // hole callouts in the window view
+  ring(HOLE[0], HOLE[1], 40 + 8 * Math.sin(t * 8), '#FFD23F', (t < 4.2 ? 1 : 0) * (1 - seg(t, 3.9, 4.2)) + seg(t, 18.0, 18.4), 7);
+  if (t > 2.6 && t < 4.2) { const p = backOut(seg(t, 2.9, 3.2)); g.save(); g.translate(HOLE[0] + 120, HOLE[1] - 80); g.scale(p, p); g.fillStyle = '#1FB86A'; g.beginPath(); g.arc(0, 0, 46, 0, 6.283); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(-20, 1); g.lineTo(-5, 17); g.lineTo(22, -15); g.stroke(); g.restore(); }
+  g.restore();
+  const vg = g.createRadialGradient(W / 2, H / 2, H * 0.32, W / 2, H / 2, H * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  captions(t);
+}
+window.renderAt = i => { frame(i); return c.toDataURL('image/jpeg', 0.93); };
+window.ready = true;
+</script></body></html>
