@@ -40,5 +40,7 @@ Measure each new Short on "stayed to watch" (target ≥70%) and avg viewed (targ
 | Dec 5 | Pen-cap hole (short-0017) | 4yOAnplfmNY | Zack D. format clone (sky backdrop, wrong-theory beat, small captions), 22 s |
 | Dec 6 | Knuckle cracking (short-0018) | EdLKifaMPYQ | Zack's top lane (inside the body) in our style, 22 s |
 | Dec 7 | Apollo 11 landing (edit-0003) | I5zxlsZE1tI | real-voices format #2 (archival 16mm + radio), 43 s |
+| Dec 8 | Airplane window hole (short-0019) | KJTuPYd9z0w | lane A #2 (everyday object), 19 s |
+| Dec 9 | Brain freeze (short-0020) | 9CRMOSGdSQA | lane C #2 (inside the body), 19 s |
 Read each at ~24 h in Studio: stayed-to-watch, avg % viewed, views. Baselines: honey 50% / 33%; thread doctors 70% / 38%.
 Uploads: `publish-file.yml` with `publish_at` (tools/youtube_upload.py --publish-at; uploads private until then).
