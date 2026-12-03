@@ -1,0 +1,51 @@
+[
+ {
+  "key": "A1",
+  "start": 0.4,
+  "end": 5.600000000000003,
+  "speaker": "ANDERS",
+  "text": "Oh my God, look at that picture over there!|There's the Earth coming up. Wow, is that pretty!"
+ },
+ {
+  "key": "A2",
+  "start": 6.0,
+  "end": 7.75,
+  "speaker": "BORMAN",
+  "text": "Hey, don't take that, it's not scheduled."
+ },
+ {
+  "key": "A3",
+  "start": 8.2,
+  "end": 12.650000000000002,
+  "speaker": "ANDERS",
+  "text": "You got a color film, Jim?|Hand me a roll of color, quick."
+ },
+ {
+  "key": "A4",
+  "start": 13.0,
+  "end": 16.200000000000003,
+  "speaker": "ANDERS",
+  "text": "Jim, it's out here.|Just grab me a color."
+ },
+ {
+  "key": "A6",
+  "start": 20.4,
+  "end": 21.850000000000016,
+  "speaker": "LOVELL",
+  "text": "Hey, I got it right here!"
+ },
+ {
+  "key": "A7",
+  "start": 23.0,
+  "end": 25.400000000000006,
+  "speaker": "LOVELL",
+  "text": "Well, I got it right\u2014 aw, that's a beautiful shot."
+ },
+ {
+  "key": "A8",
+  "start": 27.6,
+  "end": 29.1,
+  "speaker": "ANDERS",
+  "text": "250 at f/11."
+ }
+]
