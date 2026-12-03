@@ -4,6 +4,9 @@ One repo holds everything the channel knows and makes: the pipeline, the rules,
 the research loop, and the daily paper trail. Channel: **Jack Blessed**
 (@JackBlessed-u5x). Format: "What If" stickman explainers, Shorts 30–60s daily.
 
+**Latest outside audit (2026-12-03): `docs/audit-2026-12-03.md`** — the plan's status block is stale; read the audit first.
+Cross-project editing/sound lessons from Jack's other work: `docs/claude-video-lessons.md`.
+
 **READ THIS FIRST if you are a fresh agent:** your whole job tonight is in
 `docs/plan-30d.md` (status + today's deliverable) and `docs/playbook/` (how).
 The gate decides what ships — never your enthusiasm (`docs/playbook/gate.md`).

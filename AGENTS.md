@@ -192,3 +192,15 @@ correct what's verifiable today, archive what's obsolete (`docs/_archive/` with 
 - `tools/watch_video.py <slug|file|youtube-url>` — 10 fps filmstrip sheets + dead seconds + loudness. Run it BEFORE publish (rule C18/G10, L-120); I ran it after and found holds that stills hid.
 - Offline ASR: `whisper-cli` + `~/.local/share/com.pais.handy/models/ggml-small.bin`; `vo_pipeline.py --verify-only` uses it automatically (L-118).
 - `publish.yml` now installs ffmpeg; before day-019 it had only ever succeeded as a dry run (L-119).
+
+## 11. Audit addendum (2026-12-03) — read `docs/audit-2026-12-03.md`
+
+- `docs/plan-30d.md` status is stale (Day 019). Last publish #0013 on 2026-11-25; #0014 carried at 6.79 after 4 rounds.
+  The agent cron is dead platform-side (L-149) — only `daily-loop.yml` + `views.yml` run on their own.
+- `python3 tools/views_report.py` — views vs gate score vs rounds spent. The data says the gate does not buy views
+  (r = +0.30 over 9; science lane flat ~1.2k regardless of polish). Cap gate rounds; ship on the floors.
+- L-153: every shipped master was dynamic-normalised (pumped, −15.x LUFS). Finishers now master via `tools/master_audio.py`;
+  the report must say `loudnorm_mode: linear`. `python3 tools/master_audio.py --selftest` guards it.
+- `logs/views.csv` is sorted newest-first: use `head`, not `tail`.
+- Editing/sound/review lessons from Jack's other video work: `docs/claude-video-lessons.md`.
+
