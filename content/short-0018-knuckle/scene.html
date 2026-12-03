@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+/* Knuckle cracking — X-ray world, one continuous camera. Pop at 10.10 s ("bursts"). */
+const WORDS = window.__WORDS__, FPS = 30, W = 1080, H = 1920, T_END = window.__TEND__;
+const c = document.getElementById('c'), g = c.getContext('2d');
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const seg = (x, a, b) => cl((x - a) / (b - a)), ease = k => k * k * (3 - 2 * k), eOut = k => 1 - Math.pow(1 - k, 3);
+const backOut = k => { const s = 2.2; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const POP = 10.1, J = [540, 1000];
+const CY = '#6FE6FF';
+
+function bg() { const gr = g.createRadialGradient(W / 2, H * 0.45, 100, W / 2, H / 2, H * 0.8); gr.addColorStop(0, '#0E2A44'); gr.addColorStop(1, '#03070F'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+function glowStroke(fn, col, w, blur) { g.save(); g.strokeStyle = col; g.lineWidth = w; g.shadowColor = col; g.shadowBlur = blur; g.lineCap = 'round'; g.lineJoin = 'round'; fn(); g.stroke(); g.restore(); }
+
+/* separation of the joint (px, world) */
+function sepAt(t) { const pull = 26 * ease(seg(t, 5.4, 9.9)); const snap = 46 * eOut(seg(t, POP, POP + 0.12)); const relax = 40 * ease(seg(t, 13.2, 15.5)); return 10 + pull + snap - relax; }
+
+/* an X-ray finger, vertical, joint at (x, y); sep shifts the upper bones */
+function finger(x, y, s, sep, alpha = 1, hi = 0) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = alpha;
+  // skin outline (soft)
+  g.save(); g.fillStyle = 'rgba(110,200,255,0.10)'; g.strokeStyle = 'rgba(140,220,255,0.45)'; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(-95, 760); g.lineTo(-95, 40); g.quadraticCurveTo(-90, -sep - 700, -60, -sep - 800); g.quadraticCurveTo(0, -sep - 860, 60, -sep - 800); g.quadraticCurveTo(90, -sep - 700, 95, 40); g.lineTo(95, 760); g.closePath(); g.fill(); g.stroke(); g.restore();
+  // bones: metacarpal (below joint) and 3 phalanges (above, shifted by sep)
+  const bone = (y0, y1, wA, wB) => { g.beginPath(); g.moveTo(-wA, y0); g.quadraticCurveTo(-wA * 0.6, (y0 + y1) / 2, -wB, y1); g.quadraticCurveTo(0, y1 + (y1 < y0 ? -18 : 18), wB, y1); g.quadraticCurveTo(wA * 0.6, (y0 + y1) / 2, wA, y0); g.quadraticCurveTo(0, y0 + (y1 < y0 ? 22 : -22), -wA, y0); g.closePath(); };
+  const boneFill = () => { const gr = g.createLinearGradient(-60, 0, 60, 0); gr.addColorStop(0, 'rgba(180,240,255,0.55)'); gr.addColorStop(0.5, 'rgba(240,252,255,0.95)'); gr.addColorStop(1, 'rgba(180,240,255,0.55)'); return gr; };
+  g.save(); g.shadowColor = CY; g.shadowBlur = 30 + 20 * hi; g.fillStyle = boneFill();
+  bone(740, 20, 34, 62); g.fill();                                     // metacarpal (head at top, y≈0)
+  g.translate(0, -sep); bone(-20, -330, 58, 40); g.fill();             // proximal phalanx
+  bone(-350, -560, 40, 32); g.fill(); bone(-580, -740, 32, 26); g.fill();
+  g.restore();
+  // joint glow
+  if (hi > 0) { const gr = g.createRadialGradient(0, -sep / 2, 5, 0, -sep / 2, 160); gr.addColorStop(0, `rgba(255,220,120,${0.6 * hi})`); gr.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = gr; g.fillRect(-160, -sep / 2 - 160, 320, 320); }
+  g.restore();
+}
+/* puller: a rope from the fingertip upward */
+function rope(x, y, s, sep, k) { if (k <= 0) return; g.save(); g.globalAlpha = k; glowStroke(() => { g.beginPath(); g.moveTo(x, y - (800 + sep) * s); g.lineTo(x, y - (1400 + sep) * s); }, '#FFB547', 10 * s, 14); g.restore(); }
+
+/* joint close-up details, drawn in world coords around J (scale 1 world px) */
+function jointDetail(t, sep, k) {
+  if (k <= 0) return; const [x, y] = J; g.save(); g.globalAlpha = k;
+  // capsule bag
+  g.fillStyle = 'rgba(255,214,110,0.30)'; g.strokeStyle = 'rgba(255,190,90,0.9)'; g.lineWidth = 4;
+  g.beginPath(); g.ellipse(x, y - sep / 2, 92, 46 + sep / 2, 0, 0, 6.283); g.fill(); g.stroke();
+  for (let b = 0; b < 3; b++) { g.strokeStyle = 'rgba(255,240,180,0.35)'; g.lineWidth = 3; g.beginPath(); g.ellipse(x + Math.sin(t * 2 + b) * 20, y - sep / 2, 60 - b * 15, 20 + sep / 3, Math.sin(t + b) * 0.3, 0, 6.283); g.stroke(); }
+  // cartilage caps
+  g.strokeStyle = 'rgba(120,255,200,0.9)'; g.lineWidth = 7;
+  g.beginPath(); g.ellipse(x, y + 12, 62, 26, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+  g.beginPath(); g.ellipse(x, y - sep - 14, 58, 22, 0, Math.PI * 0.05, Math.PI * 0.95); g.stroke();
+  // dissolved gas dots -> rush to centre -> bubble
+  const r = rng(3), gather = ease(seg(t, 7.6, 10.0)), popK = seg(t, POP, POP + 0.1), shrink = ease(seg(t, 13.4, 16.0));
+  const R = (popK > 0 ? lerp(4, 34 + sep * 0.35, backOut(popK)) : 0) * (1 - 0.75 * shrink);
+  for (let j = 0; j < 40; j++) {
+    const a = r() * 6.283, d = Math.sqrt(r()), px = x + Math.cos(a) * d * 80, py = y - sep / 2 + Math.sin(a) * d * (36 + sep / 2);
+    if (popK >= 1) break;
+    const qx = lerp(px, x, gather * (0.6 + 0.4 * r())), qy = lerp(py, y - sep / 2, gather * (0.6 + 0.4 * r()));
+    g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(qx + Math.sin(t * 7 + j) * 2, qy, 2.6, 0, 6.283); g.fill();
+  }
+  if (R > 0) { g.save(); g.shadowColor = '#FFFFFF'; g.shadowBlur = 30; const gr = g.createRadialGradient(x - R * 0.3, y - sep / 2 - R * 0.3, 2, x, y - sep / 2, R);
+    gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(170,230,255,0.55)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y - sep / 2, R * (1 + 0.06 * Math.sin(t * 9)), R * (1 - 0.06 * Math.sin(t * 9)), 0, 0, 6.283); g.fill(); g.restore(); }
+  // shockwave on the pop
+  const sw = seg(t, POP, POP + 0.6); if (sw > 0 && sw < 1) { g.strokeStyle = `rgba(255,255,255,${1 - sw})`; g.lineWidth = 6 * (1 - sw) + 1; g.beginPath(); g.arc(x, y - sep / 2, 40 + 260 * eOut(sw), 0, 6.283); g.stroke(); }
+  g.restore();
+}
+/* pressure gauge (screen space) */
+function gauge(t, k) {
+  if (k <= 0) return; const v = 1 - 0.85 * ease(seg(t, 5.5, 7.2)); const x = 860, y = 330, R = 95;
+  g.save(); g.globalAlpha = k; g.fillStyle = 'rgba(3,10,20,0.75)'; g.strokeStyle = CY; g.lineWidth = 5; g.beginPath(); g.arc(x, y, R, 0, 6.283); g.fill(); g.stroke();
+  for (let i = 0; i <= 10; i++) { const a = Math.PI * 0.75 + i * Math.PI * 1.5 / 10; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.75, y + Math.sin(a) * R * 0.75); g.lineTo(x + Math.cos(a) * R * 0.9, y + Math.sin(a) * R * 0.9); g.stroke(); }
+  const a = Math.PI * 0.75 + v * Math.PI * 1.5; g.strokeStyle = v < 0.4 ? '#FF5A5A' : '#FFFFFF'; g.lineWidth = 8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * R * 0.8, y + Math.sin(a) * R * 0.8); g.stroke();
+  g.fillStyle = '#fff'; g.font = '700 30px "Inter Display"'; g.textAlign = 'center'; g.fillText('PRESSURE', x, y + R + 42); g.restore();
+}
+/* refractory clock (screen space) */
+function clock(t, k) {
+  if (k <= 0) return; const x = 860, y = 330, R = 95, p = seg(t, 13.5, 16.2);
+  g.save(); g.globalAlpha = k; g.fillStyle = 'rgba(3,10,20,0.75)'; g.beginPath(); g.arc(x, y, R, 0, 6.283); g.fill();
+  g.strokeStyle = '#FFB547'; g.lineWidth = 14; g.beginPath(); g.arc(x, y, R - 10, -Math.PI / 2, -Math.PI / 2 + 6.283 * (1 - p)); g.stroke();
+  g.fillStyle = '#fff'; g.font = '900 52px "Inter Display"'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const m = Math.ceil(20 * (1 - p)); g.fillText(m + ':00', x, y); g.font = '700 30px "Inter Display"'; g.fillText('WAIT', x, y + R + 42); g.restore();
+}
+/* the two hands study, world x≈2100 */
+function hands(t, k) {
+  if (k <= 0) return; g.save(); g.globalAlpha = k;
+  [[1840, 'LEFT', '#FFB547'], [2360, 'RIGHT', CY]].forEach(([hx, lab, col], idx) => {
+    for (let f = 0; f < 4; f++) { g.save(); g.translate(hx - 150 + f * 100, 1120 - (f === 1 || f === 2 ? 60 : 0)); g.scale(0.42, 0.42); finger(0, 0, 1, idx === 0 ? 14 + 6 * Math.abs(Math.sin(t * 6 + f)) : 10, 1, 0); g.restore(); }
+    g.fillStyle = col; g.font = '900 54px "Inter Display"'; g.textAlign = 'center'; g.fillText(lab, hx, 1360);
+    g.font = '700 38px "Inter Display"'; g.fillStyle = '#E8F6FF'; g.fillText(idx === 0 ? 'cracked ~60 yrs' : 'never cracked', hx, 1412);
+    const ck = seg(t, 20.3 + idx * 0.15, 20.6 + idx * 0.15); if (ck > 0) { const p = backOut(ck); g.save(); g.translate(hx, 700); g.scale(p, p); g.fillStyle = '#1FB86A'; g.beginPath(); g.arc(0, 0, 70, 0, 6.283); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.moveTo(-32, 2); g.lineTo(-8, 28); g.lineTo(36, -24); g.stroke(); g.restore(); }
+  });
+  g.restore();
+}
+/* captions — our style (R-D): 1-3 words, active word yellow */
+const CHUNKS = (() => { const o = []; let cur = []; WORDS.forEach((w, i) => { cur.push(i); if (/[.,?!]$/.test(w.w) || cur.length === 3) { o.push(cur); cur = []; } }); if (cur.length) o.push(cur); return o; })();
+function captions(t) {
+  let ch = null; for (const q of CHUNKS) { if (t >= WORDS[q[0]].s - 0.05 && t < WORDS[q[q.length - 1]].e + 0.12) ch = q; }
+  if (!ch) return; g.save(); g.font = '900 92px "Inter Display","Inter",sans-serif'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const parts = ch.map(i => WORDS[i].w.toUpperCase()), sp = 24, ws = parts.map(p => g.measureText(p).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (parts.length - 1), fit = Math.min(1, 940 / tot), y = 1560;
+  g.translate(W / 2, y); g.scale(fit, fit); g.translate(-W / 2, -y); let x = (W - tot) / 2;
+  parts.forEach((p, k) => { const wi = WORDS[ch[k]], on = t >= wi.s - 0.03; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(p, x, y);
+    g.fillStyle = on ? (t < wi.e + 0.05 ? '#FFE14A' : '#FFFFFF') : 'rgba(255,255,255,0.5)'; g.fillText(p, x, y); x += ws[k] + sp; });
+  g.restore();
+}
+function camAt(t) {
+  const K = [[0, 540, 900, 1.8], [2.6, 540, 940, 2.1], [3.3, 540, 990, 3.4], [5.2, 540, 985, 3.0], [9.9, 540, 975, 4.2], [10.6, 540, 970, 3.4],
+    [13.2, 540, 975, 2.6], [16.0, 540, 985, 3.4], [16.9, 2100, 1020, 0.9], [21.3, 2100, 980, 1.2], [T_END, 540, 900, 1.8]];
+  for (let k = 0; k < K.length - 1; k++) { const a = K[k], b = K[k + 1]; if (t >= a[0] && t <= b[0]) { const u = ease(seg(t, a[0], b[0])); return [lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u)]; } }
+  return K[K.length - 1].slice(1);
+}
+function frame(i) {
+  const t = i / FPS; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.shadowBlur = 0; bg();
+  let [cx, cy, z] = camAt(t); const sh = seg(t, POP, POP + 0.05) * (1 - seg(t, POP + 0.05, POP + 0.5)) * 16, r = rng(i);
+  const sep = sepAt(t), hi = 0.5 + 0.5 * Math.sin(t * 6) * (t < 2.6 ? 1 : 0.3);
+  g.save(); g.translate(W / 2 + (r() - 0.5) * sh, H / 2 + (r() - 0.5) * sh); g.scale(z, z); { const env = Math.sin(Math.PI * cl(t / T_END)); g.rotate(Math.sin(t * 0.9) * 0.05 * env); cx += Math.sin(t * 1.3) * 22 * env; cy += Math.cos(t * 1.1) * 18 * env; } g.translate(-cx, -cy);
+  // gentle pull on the full finger in the opening (frame 0 already mid-pull)
+  const pull0 = t < 3 ? 6 + 10 * Math.abs(Math.sin(t * 3)) : sep;
+  finger(J[0], J[1], 1, pull0, 1, t < 3.2 ? hi : 0.2);
+  rope(J[0], J[1], 1, pull0, 1 - seg(t, 16.0, 16.6) + seg(t, 21.5, T_END));
+  jointDetail(t, sep, seg(t, 2.9, 3.4) * (1 - seg(t, 16.0, 16.5)));
+  hands(t, seg(t, 16.2, 16.7) * (1 - seg(t, 21.4, 21.9)));
+  g.restore();
+  if (t >= POP && t < POP + 0.25) { g.fillStyle = `rgba(255,255,255,${0.75 * (1 - (t - POP) / 0.25)})`; g.fillRect(0, 0, W, H); }
+  gauge(t, seg(t, 5.2, 5.5) * (1 - seg(t, 9.6, 9.9)));
+  clock(t, seg(t, 13.35, 13.6) * (1 - seg(t, 16.0, 16.3)));
+  const vg = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  captions(t);
+}
+window.renderAt = i => { frame(i); return c.toDataURL('image/jpeg', 0.93); };
+window.ready = true;
+</script></body></html>
