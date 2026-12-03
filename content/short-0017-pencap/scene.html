@@ -1,0 +1,130 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+/* Pen-cap hole — FORMAT CLONE of the Zack D. Films recipe (pattern-level only, our own topic/art):
+   flat sky backdrop, object fills frame, one continuous camera, enacted wrong theory, small white captions. */
+const WORDS = window.__WORDS__, FPS = 30, W = 1080, H = 1920, T_END = window.__TEND__;
+const c = document.getElementById('c'), g = c.getContext('2d');
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const seg = (x, a, b) => cl((x - a) / (b - a)), ease = k => k * k * (3 - 2 * k), eOut = k => 1 - Math.pow(1 - k, 3);
+const backOut = k => { const s = 1.9; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const HOLE = [540, 560];
+const TUBE = { x: 540, top: 2900, bot: 4300, w: 300 };     // windpipe cross-section (world)
+const CAPW = [540, 3560];                                  // cap lodged in the windpipe
+
+function sky() { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#5EC4F2'); gr.addColorStop(1, '#BFE9FA'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+
+/* translucent blue pen cap, origin = hole centre, pointing up; s = scale; holeOn 0..1 */
+function cap(x, y, s, rot, holeOn = 1, lift = 0) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.translate(0, -lift);
+  g.shadowColor = 'rgba(0,40,80,0.35)'; g.shadowBlur = 40; g.shadowOffsetY = 24;
+  const gr = g.createLinearGradient(-110, 0, 110, 0); gr.addColorStop(0, '#0B3FA8'); gr.addColorStop(0.3, '#2F74E8'); gr.addColorStop(0.55, '#8FC2FF'); gr.addColorStop(0.75, '#2F74E8'); gr.addColorStop(1, '#0A3590');
+  g.beginPath(); g.moveTo(-40, 0); g.quadraticCurveTo(0, -18, 40, 0); g.lineTo(100, 120); g.lineTo(100, 520); g.quadraticCurveTo(100, 540, 80, 540); g.lineTo(-80, 540); g.quadraticCurveTo(-100, 540, -100, 520); g.lineTo(-100, 120); g.closePath();
+  g.fillStyle = gr; g.fill(); g.shadowBlur = 0; g.shadowOffsetY = 0;
+  g.strokeStyle = 'rgba(5,25,70,0.7)'; g.lineWidth = 4; g.stroke();
+  // clip
+  g.fillStyle = '#1D5ACC'; g.beginPath(); g.moveTo(70, 130); g.lineTo(140, 150); g.lineTo(140, 470); g.quadraticCurveTo(140, 500, 115, 495); g.lineTo(100, 480); g.closePath(); g.fill(); g.stroke();
+  // highlight
+  g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(-60, 150, 18, 340);
+  // the hole
+  if (holeOn > 0) { g.globalAlpha = holeOn; g.fillStyle = '#04122E'; g.beginPath(); g.ellipse(0, 40, 26, 34, 0, 0, 6.283); g.fill();
+    g.strokeStyle = 'rgba(160,210,255,0.8)'; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; }
+  g.restore();
+}
+function penBody(x, y, s) {   // white barrel below the cap
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const gr = g.createLinearGradient(-80, 0, 80, 0); gr.addColorStop(0, '#C9D6E4'); gr.addColorStop(0.45, '#FFFFFF'); gr.addColorStop(1, '#AEBDCD');
+  g.fillStyle = gr; g.fillRect(-78, 500, 156, 900); g.strokeStyle = 'rgba(40,60,90,0.4)'; g.lineWidth = 4; g.strokeRect(-78, 500, 156, 900); g.restore();
+}
+function inkTip(x, y, k) {
+  if (k <= 0) return; g.save(); g.globalAlpha = k; g.fillStyle = '#C8CDD4'; g.beginPath(); g.moveTo(x - 50, y); g.lineTo(x + 50, y); g.lineTo(x + 10, y - 120); g.lineTo(x - 10, y - 120); g.closePath(); g.fill();
+  g.fillStyle = '#1640A8'; g.beginPath(); g.arc(x, y - 124, 9, 0, 6.283); g.fill(); g.restore();
+}
+function cross(x, y, k, size = 120) {
+  if (k <= 0) return; const p = backOut(cl(k)); g.save(); g.translate(x, y); g.scale(p, p); g.strokeStyle = '#FF3B3B'; g.lineWidth = 34; g.lineCap = 'round';
+  g.shadowColor = 'rgba(0,0,0,0.3)'; g.shadowBlur = 16; g.beginPath(); g.moveTo(-size, -size); g.lineTo(size, size); g.moveTo(size, -size); g.lineTo(-size, size); g.stroke(); g.restore();
+}
+function sunIcon(x, y, k) {
+  if (k <= 0) return; g.save(); g.globalAlpha = k; g.fillStyle = '#FFD23F'; g.beginPath(); g.arc(x, y, 60, 0, 6.283); g.fill();
+  g.strokeStyle = '#FFD23F'; g.lineWidth = 12; for (let a = 0; a < 8; a++) { const r = a * Math.PI / 4; g.beginPath(); g.moveTo(x + Math.cos(r) * 80, y + Math.sin(r) * 80); g.lineTo(x + Math.cos(r) * 110, y + Math.sin(r) * 110); g.stroke(); }
+  g.fillStyle = '#1640A8'; g.beginPath(); g.moveTo(x + 150, y + 10); g.quadraticCurveTo(x + 190, y + 70, x + 150, y + 90); g.quadraticCurveTo(x + 110, y + 70, x + 150, y + 10); g.fill(); g.restore();
+}
+function airFlow(x, y, t, k, through, dir = -1, spread = 160, len = 520) {
+  if (k <= 0) return; const r = rng(5); g.save(); g.globalAlpha = k;
+  for (let j = 0; j < 26; j++) { const ph = (t * 0.9 + r()) % 1, off = (r() - 0.5) * spread;
+    const yy = y + dir * (-len / 2 + ph * len), squeeze = through ? Math.exp(-Math.pow((yy - y) / 90, 2)) : 0;
+    let xx = x + off * (1 - 0.92 * squeeze);
+    if (!through && dir * (yy - y) > -20) continue;   // blocked: nothing past the cap
+    g.fillStyle = '#E8F7FF'; g.strokeStyle = '#2E9BE8'; g.lineWidth = 3; g.beginPath(); g.arc(xx, yy, 11, 0, 6.283); g.fill(); g.stroke(); }
+  g.restore();
+}
+function head(t, k) {   // simple profile silhouette at world y≈2000
+  if (k <= 0) return; g.save(); g.globalAlpha = k; g.fillStyle = '#F2B48C';
+  g.beginPath(); g.moveTo(380, 2350); g.bezierCurveTo(300, 2100, 340, 1820, 560, 1780); g.bezierCurveTo(740, 1760, 800, 1900, 790, 1990);
+  g.lineTo(840, 2060); g.lineTo(800, 2080); g.lineTo(810, 2120); g.quadraticCurveTo(790, 2150, 800, 2170); g.quadraticCurveTo(780, 2230, 700, 2230); g.lineTo(690, 2350); g.closePath(); g.fill();
+  g.fillStyle = '#5A3A2A'; g.beginPath(); g.moveTo(330, 2050); g.bezierCurveTo(320, 1800, 520, 1740, 650, 1770); g.bezierCurveTo(760, 1790, 790, 1860, 780, 1900); g.bezierCurveTo(640, 1860, 480, 1900, 430, 2080); g.closePath(); g.fill();
+  g.fillStyle = '#2A1C14'; g.beginPath(); g.arc(720, 1960, 12, 0, 6.283); g.fill(); g.restore();
+}
+function windpipe(t, k, blocked) {
+  if (k <= 0) return; g.save(); g.globalAlpha = k;
+  g.fillStyle = '#E98B8B'; g.fillRect(-1000, TUBE.top - 600, 3080, TUBE.bot - TUBE.top + 1200);
+  const gr = g.createLinearGradient(TUBE.x - TUBE.w / 2, 0, TUBE.x + TUBE.w / 2, 0); gr.addColorStop(0, '#9E3A44'); gr.addColorStop(0.5, '#3A0F18'); gr.addColorStop(1, '#9E3A44');
+  g.fillStyle = gr; g.fillRect(TUBE.x - TUBE.w / 2, TUBE.top - 600, TUBE.w, TUBE.bot - TUBE.top + 1200);
+  g.strokeStyle = '#F7C6C0'; g.lineWidth = 22; for (let y = TUBE.top - 560; y < TUBE.bot + 600; y += 90) { g.beginPath(); g.moveTo(TUBE.x - TUBE.w / 2 - 10, y); g.quadraticCurveTo(TUBE.x, y + 30, TUBE.x + TUBE.w / 2 + 10, y); g.stroke(); }
+  if (blocked > 0) { g.fillStyle = `rgba(255,40,40,${0.25 * blocked * (0.6 + 0.4 * Math.sin(t * 10))})`; g.fillRect(TUBE.x - TUBE.w / 2, CAPW[1] + 200, TUBE.w, 900); }
+  g.restore();
+}
+/* captions — Zack style: small white sentence case, 1-3 words, bottom band */
+const CHUNKS = (() => { const o = []; let cur = []; WORDS.forEach((w, i) => { cur.push(i); if (/[.,?!:]$/.test(w.w) || cur.length === 3) { o.push(cur); cur = []; } }); if (cur.length) o.push(cur); return o; })();
+function captions(t) {
+  let ch = null; for (const q of CHUNKS) { if (t >= WORDS[q[0]].s - 0.04 && t < WORDS[q[q.length - 1]].e + 0.1) ch = q; }
+  if (!ch) return; const txt = ch.map(i => WORDS[i].w).join(' ').replace(/[.,:]$/, '');
+  g.save(); g.font = '700 74px "Inter Display","Inter",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(0,0,0,0.75)'; g.shadowBlur = 14; g.shadowOffsetY = 3; g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,0.55)'; g.strokeText(txt, W / 2, 1480);
+  g.fillStyle = '#FFFFFF'; g.fillText(txt, W / 2, 1480); g.restore();
+}
+/* line starts: 0.12 2.2 4.46 6.24 9.23 11.77 15.65 18.13 | end ≈ 21.7 */
+function camAt(t) {
+  const K = [[0, 540, 560, 5.2], [1.9, 540, 900, 1.0], [4.3, 660, 930, 1.3], [6.1, 540, 700, 1.25], [7.6, 600, 1950, 1.0],
+    [8.9, 700, 2150, 1.6], [9.8, 540, 3350, 1.15], [11.6, 540, 3520, 1.3], [15.4, 540, 3540, 2.0], [17.9, 540, 3560, 2.6], [20.4, 540, 3560, 1.2], [21.1, 540, 700, 3.6], [T_END, 540, 560, 5.2]];
+  for (let k = 0; k < K.length - 1; k++) { const a = K[k], b = K[k + 1]; if (t >= a[0] && t <= b[0]) { const u = ease(seg(t, a[0], b[0])); return [lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u)]; } }
+  return K[K.length - 1].slice(1);
+}
+function frame(i) {
+  const t = i / FPS; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.shadowBlur = 0; sky();
+  const [cx, cy, z] = camAt(t);
+  g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-cx, -cy);
+  // --- scene 1: the pen in the sky ---
+  const lift = 160 * ease(seg(t, 2.3, 2.9)) * (1 - ease(seg(t, 4.3, 4.8)));
+  if (t < 6.6 || t > 20.4) penBody(540, 560, 1.0); inkTip(540, 1060, seg(t, 2.4, 2.8) * (1 - seg(t, 4.3, 4.6)));
+  const capOn = t < 6.5 || t > 20.4;
+  if (capOn) cap(540, 560, 1.0, 0, 1, lift);
+  sunIcon(820, 1120, seg(t, 2.9, 3.2) * (1 - seg(t, 4.3, 4.6)));
+  cross(820, 1120, seg(t, 3.6, 3.9) * (1 - seg(t, 4.3, 4.6)));
+  airFlow(540, 560, t, seg(t, 4.5, 4.9) * (1 - seg(t, 6.0, 6.3)), true, -1, 180, 700);
+  if (t >= 4.5 && t < 6.2) { g.save(); g.globalAlpha = seg(t, 4.6, 4.9); g.strokeStyle = '#3BE07A'; g.lineWidth = 12; g.beginPath(); g.ellipse(540, 600, 60, 70, 0, 0, 6.283); g.stroke(); g.restore(); }
+  // --- scene 2: the kid, cap to mouth, inhaled ---
+  head(t, seg(t, 6.6, 7.0));
+  if (t >= 6.4 && t < 9.4) { const k = seg(t, 6.5, 7.4), sk = ease(seg(t, 8.2, 9.1));
+    const x = lerp(lerp(540, 900, k), 760, sk), y = lerp(lerp(560, 2080, k), 2900, sk) + Math.sin(t * 16) * 6 * (1 - sk);
+    cap(x, y, lerp(0.55, 0.35, sk), lerp(0, -1.4, k) + sk * 1.2, 1, 0); }
+  // --- scene 3: windpipe cross-section ---
+  const wp = seg(t, 9.1, 9.7) * (1 - seg(t, 20.5, 21.0));
+  windpipe(t, wp, seg(t, 10.0, 10.4) * (1 - seg(t, 13.6, 14.0)));
+  if (wp > 0) {
+    const holeOn = seg(t, 13.6, 14.0);
+    cap(CAPW[0], CAPW[1] - 260 * (1 - ease(seg(t, 9.2, 10.0))), 0.5, Math.PI, holeOn, 0);   // upside down, lodged
+    airFlow(CAPW[0], CAPW[1] + 120, t, wp * seg(t, 9.6, 10.0), t > 15.4, -1, 240, 1100);
+    if (t >= 10.0 && t < 13.7) cross(CAPW[0] + 260, CAPW[1] + 150, seg(t, 10.3, 10.6), 70);
+    if (t >= 13.6 && t < 15.6) { const p = backOut(seg(t, 13.6, 14.0)); g.save(); g.translate(CAPW[0] + 270, CAPW[1] - 140); g.rotate(-0.12); g.scale(p, p);
+      g.strokeStyle = '#1F3FB8'; g.lineWidth = 10; g.strokeRect(-160, -70, 320, 140); g.fillStyle = '#1F3FB8'; g.font = '900 64px "Inter Display"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BS 7272', 0, -18); g.font = '700 44px "Inter Display"'; g.fillText('UK · 1990', 0, 38); g.restore(); }
+    if (t >= 18.1 && t < 20.6) { const n = Math.min(8, 8 * seg(t, 18.15, 19.0)); g.save(); g.globalAlpha = seg(t, 18.1, 18.4) * (1 - seg(t, 20.2, 20.6)); g.fillStyle = '#FFFFFF'; g.font = '900 120px "Inter Display"'; g.textAlign = 'center'; g.shadowColor = 'rgba(0,0,0,0.4)'; g.shadowBlur = 20;
+      g.fillText(n.toFixed(0) + ' L/min', CAPW[0], CAPW[1] - 220); g.restore(); }
+  }
+  g.restore();
+  captions(t);
+}
+window.renderAt = i => { frame(i); return c.toDataURL('image/jpeg', 0.93); };
+window.ready = true;
+</script></body></html>
