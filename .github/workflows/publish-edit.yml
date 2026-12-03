@@ -1,0 +1,71 @@
+name: Publish edit (music edit, built in CI)
+
+# For non-Short music edits (content/edit-*). The scene code + beat features are
+# in the repo; the copyrighted song is NOT. It is fetched for this run only from a
+# temporary Drive link (file id passed as input; the file is trashed right after).
+on:
+  workflow_dispatch:
+    inputs:
+      dir: { description: "edit dir, e.g. content/edit-0001-ghosts", required: true }
+      drive_id: { description: "temporary Drive file id of the source song", required: true }
+      t0: { description: "clip start (s)", required: true }
+      dur: { description: "clip duration (s)", required: true }
+      title: { required: true }
+      description: { default: "" }
+      tags: { default: "" }
+      privacy: { default: public }
+      category: { default: "10" }
+      thumb_frame: { default: "704" }
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      DIR: ${{ inputs.dir }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - name: Dependencies
+        run: |
+          python3 -m pip install -q -U requests numpy pillow playwright
+          python3 -m playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          mkdir -p ~/.fonts && curl -sL -o ~/.fonts/Anton.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf && fc-cache -f
+      - name: Token health
+        run: python3 tools/youtube_upload.py --check-token
+      - name: Fetch + cut + master the song (never committed)
+        run: |
+          curl -sL -o /tmp/song.mp3 "https://drive.usercontent.google.com/download?id=${{ inputs.drive_id }}&export=download&confirm=t"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/song.mp3
+          ffmpeg -nostdin -v error -y -ss ${{ inputs.t0 }} -t ${{ inputs.dur }} -i /tmp/song.mp3 \
+            -af "afade=t=in:d=0.03,afade=t=out:st=$(python3 -c 'print(float("${{ inputs.dur }}")-0.44)'):d=0.44" -ar 48000 -ac 2 /tmp/clip.wav
+          python3 -c "import sys; sys.path.insert(0,'tools'); from master_audio import master; print(master('/tmp/clip.wav','/tmp/clip_m.m4a',48000,I=-14.0,TP=-1.5))"
+      - name: Render
+        run: AUDIO=/tmp/clip_m.m4a WORKERS=4 python3 "$DIR/render.py"
+      - name: Upload
+        id: up
+        run: |
+          OUT="$DIR/ghosts_n_stuff.mp4"; ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$OUT"
+          python3 tools/youtube_upload.py --file "$OUT" --title "${{ inputs.title }}" --description "${{ inputs.description }}" \
+            --tags "${{ inputs.tags }}" --privacy "${{ inputs.privacy }}" --category "${{ inputs.category }}" --id-file /tmp/vid.txt
+          echo "vid=$(cat /tmp/vid.txt)" >> "$GITHUB_OUTPUT"
+      - name: Thumbnail (best effort)
+        continue-on-error: true
+        run: |
+          python3 -c "from PIL import Image; Image.open('$DIR/frames/f%05d.jpg' % int('${{ inputs.thumb_frame }}')).save('/tmp/thumb.png')"
+          python3 tools/youtube_upload.py --set-thumbnail "${{ steps.up.outputs.vid }}:/tmp/thumb.png"
+      - name: Record
+        run: |
+          VID="${{ steps.up.outputs.vid }}"
+          printf '{\n "video_id": "%s",\n "url": "https://youtu.be/%s",\n "title": "%s",\n "privacy": "%s",\n "published_at": "%s",\n "note": "music edit built in CI by publish-edit.yml; song fetched from a temporary Drive copy, not stored in the repo"\n}\n' \
+            "$VID" "$VID" "${{ inputs.title }}" "${{ inputs.privacy }}" "$(date -u +%FT%TZ)" > "$DIR/published.json"
+          git config user.name "youtube-engine bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DIR/published.json" && git commit -m "publish-edit: $DIR -> $VID" && git pull --rebase && git push

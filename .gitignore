@@ -56,3 +56,5 @@ research/cache/*
 !research/cache/instances.json
 content/_watch/
 content/*/render/_sheet/
+content/edit-*/frames/
+content/edit-*/*.mp4
