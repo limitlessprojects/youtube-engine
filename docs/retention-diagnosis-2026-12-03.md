@@ -31,3 +31,14 @@ Every science Short gets one ~1.2k test batch on day 1 and is not expanded. With
 - R-F: one subject, one continuous push or orbit; at most 4 hard cuts.
 - R-G: loop the last frame to frame 0.
 Measure each new Short on "stayed to watch" (target ≥70%) and avg viewed (target ≥70%), not views.
+
+## Experiment schedule (all 17:00 UTC = 20:00 Nairobi = noon US Eastern)
+| Date | Video | id | Tests |
+|---|---|---|---|
+| Dec 3 (live) | Earthrise (edit-0002) | YP6GznFn6z8 | real NASA voices + original score, 41 s |
+| Dec 4 | Fork in microwave (short-0016) | PiE061nvyQo | our style under R-A..R-G, 21 s |
+| Dec 5 | Pen-cap hole (short-0017) | 4yOAnplfmNY | Zack D. format clone (sky backdrop, wrong-theory beat, small captions), 22 s |
+| Dec 6 | Knuckle cracking (short-0018) | EdLKifaMPYQ | Zack's top lane (inside the body) in our style, 22 s |
+| Dec 7 | Apollo 11 landing (edit-0003) | I5zxlsZE1tI | real-voices format #2 (archival 16mm + radio), 43 s |
+Read each at ~24 h in Studio: stayed-to-watch, avg % viewed, views. Baselines: honey 50% / 33%; thread doctors 70% / 38%.
+Uploads: `publish-file.yml` with `publish_at` (tools/youtube_upload.py --publish-at; uploads private until then).
