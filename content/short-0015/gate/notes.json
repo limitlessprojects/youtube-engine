@@ -26,5 +26,17 @@
   "s8": "jar + DRY/SOUR/ARMED badges, bugs bounce off",
   "s9": "hero shuts the lid; HONEY CAN OUTLAST YOU",
   "s10": "loop beat: back to tomb frame 0"
+ },
+ "floors_r1": {
+  "motion_median": 0.0093,
+  "dead_s": [
+   "0-1",
+   "36-37"
+  ],
+  "lufs": -14.28,
+  "tp": -1.88,
+  "loudnorm_mode": "linear",
+  "asr": "11/11",
+  "lint": "PASS 196 WPM"
  }
 }

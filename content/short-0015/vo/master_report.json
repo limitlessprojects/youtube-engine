@@ -1,0 +1,9 @@
+{
+  "file": "/home/claude/youtube-engine/content/short-0015/short-0015.mp4",
+  "duration_s": 37.05,
+  "lufs": -14.28,
+  "true_peak_dbtp": -1.88,
+  "loudnorm_mode": "linear",
+  "size_mb": 15.76,
+  "sound_design": "synth bed (L-124 high pad A4/C#5/E5 + room-tone air, peak 0.05) + per-short sfx table: 11 blip + 1 riser + 5 thump + 11 whoosh; bed ducked -12 dB under VO"
+}
