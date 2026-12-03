@@ -28,7 +28,7 @@ from pathlib import Path
 SECRETS_CLIENT = "/home/z/my-project/upload/client_secret.json"
 TOKEN_MIRROR = "/home/z/my-project/upload/token.json"
 TOKEN_WORKING = "/home/z/my-project/.secrets/token.json"
-SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
+SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly"  # 2026-12-03: + analytics (retention), approved by Jack
 # day-019: upload-only grants cannot call videos.list (403 insufficient scope) —
 # the views lane needs youtube.readonly. Both scopes request in ONE consent screen;
 # upload keeps working, views_api.py unlocks. --scope overrides for special cases.
