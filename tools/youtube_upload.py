@@ -181,16 +181,19 @@ def main() -> int:
         H = {"Authorization": f"Bearer {tok['token']}"}
         for vid in [v.strip() for v in a.unschedule.split(",") if v.strip()]:
             r = requests.get("https://www.googleapis.com/youtube/v3/videos", params={"part": "status", "id": vid}, headers=H, timeout=60)
-            r.raise_for_status(); items = r.json().get("items", [])
+            if not r.ok:
+                print(f"[yt] {vid}: GET FAILED {r.status_code} {r.text[:400]}"); continue
+            items = r.json().get("items", [])
             if not items:
                 print(f"[yt] {vid}: not found"); continue
             st = {k: v for k, v in items[0]["status"].items()
                   if k in ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia")}
-            st["privacyStatus"] = "private"
+            st["privacyStatus"] = os.environ.get("UNSCHEDULE_TO", "unlisted")
             r = requests.put("https://www.googleapis.com/youtube/v3/videos", params={"part": "status"}, headers=H,
                              json={"id": vid, "status": st}, timeout=60)
-            r.raise_for_status()
-            print(f"[yt] {vid}: unscheduled, now private (publishAt={r.json()['status'].get('publishAt')})")
+            if not r.ok:
+                print(f"[yt] {vid}: FAILED {r.status_code} {r.text[:600]}"); continue
+            print(f"[yt] {vid}: now {r.json()['status'].get('privacyStatus')} (publishAt={r.json()['status'].get('publishAt')})")
         return 0
 
     # thumbnail-only mode (boss 2026-11-09: #0002's 7.5/10 hook frame waiting)
