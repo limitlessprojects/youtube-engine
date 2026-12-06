@@ -3,8 +3,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from shotlib import *
 SRC='/home/claude/lab/src/mw4_reveal_trailer.mp4'
 BOX=(138,804)  # scope letterbox
-B=60/130
-shots=[(155.3,8*B,0.5,0.72)]   # intro: Ghost walks in, slow-mo, 2 bars
+B=0.6966/2
+shots=[(155.3,12*B,0.5,0.72)]   # intro: Ghost walks in, slow-mo, 2 bars
 cut=[(104.9,.6),(124.3,.5),(131.0,.45),(133.0,.5),(85.2,.5),(92.5,.52),(116.0,.55),(134.0,.55),(41.0,.5),(125.0,.5),(138.0,.55),(121.0,.5)]
 for t,cx in cut: shots.append((t,2*B,1.0,cx))
 shots+= [(109.1,2*B,1.0,.42),(144.0,4*B,1.0,.42),(153.9,4*B,0.6,.45)]
@@ -23,9 +23,9 @@ TF=text_layer(['TASK FORCE','141'],118,780,tracking=3)
 GH=text_layer(['GHOST.'],170,820,tracking=10)
 CR=text_layer(['Footage: Call of Duty: Modern Warfare 4 (Activision)'],30,1660,tracking=1)
 dur=sum(s[1] for s in shots)+ending_hold
-subprocess.run(['python3','phonk.py',str(round(dur+0.3,2))],check=True)
+subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-ss','20.015','-t',str(round(dur+0.3,2)),'-i','/home/claude/lab/music/vandela.wav','-af','afade=t=in:d=0.2,afade=t=out:st=%.2f:d=1.2'%(dur-1.0),'phonk.wav'],check=True)
 w=Writer('ghost_raw.mp4')
-t=0; drop=8*B; last=None
+t=0; drop=12*B; last=None
 for i,(t0,d,sp,cx) in enumerate(shots):
     fr=read_shot(SRC,t0,d,sp,cx,BOX)
     for k in range(len(fr)):
@@ -41,5 +41,5 @@ for k in range(int(ending_hold*FPS)):
     w.write((np.asarray(im.convert('RGB'))*a).astype(np.uint8))
 w.close()
 subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i','ghost_raw.mp4','-i','phonk.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k',
-                '-af','loudnorm=I=-14:TP=-1.5','-shortest','-movflags','+faststart','ghost_edit.mp4'],check=True)
+                '-af','loudnorm=I=-14:TP=-1.5:LRA=9','-shortest','-movflags','+faststart','ghost_edit.mp4'],check=True)
 print('dur',dur)
