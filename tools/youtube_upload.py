@@ -120,12 +120,14 @@ def upload(file: Path, tok_access: str, meta: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    _no_upload = ("--set-thumbnail" in sys.argv) or ("--check-token" in sys.argv)
+    _no_upload = ("--set-thumbnail" in sys.argv) or ("--check-token" in sys.argv) or any(x.startswith("--unschedule") for x in sys.argv)
     ap.add_argument("--file", required=not _no_upload)
     ap.add_argument("--title", required=not _no_upload)
     ap.add_argument("--description", required=False, default="")
     ap.add_argument("--set-thumbnail", default="", metavar="VIDEO_ID:IMAGE",
                     help="skip upload; set a custom thumbnail (phone-verified capability)")
+    ap.add_argument("--unschedule", default="", metavar="ID[,ID]",
+                    help="skip upload; cancel the scheduled publish (stay private) for these video ids")
     ap.add_argument("--tags", default="")
     ap.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
     ap.add_argument("--category", default="27", help="27=Education, 24=Entertainment, 28=Sci/Tech")
@@ -173,6 +175,23 @@ def main() -> int:
                 pass
             print(f"[yt] token health: DEAD ({reason or e}) — re-run OAuth consent, mint a fresh token.json")
             return 1
+
+    if a.unschedule:
+        import requests
+        H = {"Authorization": f"Bearer {tok['token']}"}
+        for vid in [v.strip() for v in a.unschedule.split(",") if v.strip()]:
+            r = requests.get("https://www.googleapis.com/youtube/v3/videos", params={"part": "status", "id": vid}, headers=H, timeout=60)
+            r.raise_for_status(); items = r.json().get("items", [])
+            if not items:
+                print(f"[yt] {vid}: not found"); continue
+            st = {k: v for k, v in items[0]["status"].items()
+                  if k in ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia")}
+            st["privacyStatus"] = "private"
+            r = requests.put("https://www.googleapis.com/youtube/v3/videos", params={"part": "status"}, headers=H,
+                             json={"id": vid, "status": st}, timeout=60)
+            r.raise_for_status()
+            print(f"[yt] {vid}: unscheduled, now private (publishAt={r.json()['status'].get('publishAt')})")
+        return 0
 
     # thumbnail-only mode (boss 2026-11-09: #0002's 7.5/10 hook frame waiting)
     if a.set_thumbnail:
