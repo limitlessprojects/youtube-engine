@@ -1,0 +1,44 @@
+name: Fetch source videos
+
+# Plain yt-dlp download (no proxies) of the videos in a sources file,
+# one leg per yt-dlp player client. Each leg uploads what it got.
+
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: "Sources file (id label per line)"
+        default: "config/fetch_sources.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [default, android, mweb, tv]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pip install -q -U yt-dlp
+      - name: Fetch
+        env:
+          YTDLP_PLAYER_CLIENT: ${{ matrix.client != 'default' && matrix.client || '' }}
+        run: python tools/fetch_sources.py "${{ inputs.list }}" out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: src-${{ matrix.client }}
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 3
