@@ -1,7 +1,7 @@
 27 uploads on record
 -gGQ-pj0g_g  public   publishAt=-                      Ghosts 'n' Stuff, but it's Nairobi at 2AM 👻
 YP6GznFn6z8  public   publishAt=-                      They weren't supposed to take this photo 🌍
-I5zxlsZE1tI  private  publishAt=2026-12-07T17:00:00Z   60 seconds to land or abort: the real Apollo 11 radio 🌕
+I5zxlsZE1tI  public   publishAt=-                      60 seconds to land or abort: the real Apollo 11 radio 🌕
 1l3wtadrUS4  public   publishAt=-                      Someone turned a cat into an Apple ad 🐱🍎
 oNxFezrUp0E  private  publishAt=2026-12-10T11:00:00Z   Top 5 clutches of the new CDL season 🔥 #1 is insane
 l8ALtDZGXIw  private  publishAt=2026-12-11T11:00:00Z   His whole team was dead. Then this happened 😳 Huke 1v4
@@ -23,6 +23,6 @@ DSpB3K2NM-M  public   publishAt=-                      In this town, nobody clap
 16crzsZeB9c  public   publishAt=-                      Why tomb honey is still safe to eat
 PiE061nvyQo  public   publishAt=-                      Why does a fork spark in the microwave? ⚡
 4yOAnplfmNY  public   publishAt=-                      The real reason pen caps have a hole 🖊️
-EdLKifaMPYQ  private  publishAt=2026-12-06T17:00:00Z   What actually happens when you crack your knuckles 🫰
+EdLKifaMPYQ  public   publishAt=-                      What actually happens when you crack your knuckles 🫰
 KJTuPYd9z0w  private  publishAt=2026-12-08T17:00:00Z   Why there's a tiny hole in airplane windows ✈️
 9CRMOSGdSQA  private  publishAt=2026-12-09T17:00:00Z   What a brain freeze actually is 🍦🧠
